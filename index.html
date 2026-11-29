@@ -816,8 +816,8 @@ const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:gr
 .bdg .m>div{text-align:center;display:grid;gap:1mm;justify-items:center}
 .bdg .s{font-size:7.5pt;font-weight:700;color:#7a5a08;background:#f6eed6;border:.3mm solid #c59b27;border-radius:1mm;padding:.3mm 2mm}
 .bdg .n{font-weight:700;line-height:1.1}
-.bdg .o{font-size:20pt;color:#333c5c;line-height:1.2}
-.bdg .p{font-size:17pt;color:#56627e;line-height:1.2}
+.bdg .o{font-size:15pt;font-weight:700;color:#333c5c;line-height:1.2}
+.bdg .p{font-size:12pt;font-weight:700;color:#56627e;line-height:1.2}
 .bdg .q{width:17mm;height:17mm}.bdg .q svg{width:17mm!important;height:17mm!important}
 .bdg .f{display:flex;justify-content:space-between;align-items:center;gap:3mm;padding:0 5mm;font-size:6.5pt;color:#56627e;border-top:.4mm solid #c59b27}
 .bdg .f .l{display:flex;align-items:center;gap:1.2mm}.bdg .f .l img{height:6.2mm;display:block}.bdg .f .l img.w{height:4mm}
@@ -834,7 +834,7 @@ function badge(p){
   const t=p.type||'etc',org=isSt(t)?'명지전문대학 '+(p.org||''):(p.org||'');
   const sub=[p.rep?p.dept:'',p.position].filter(Boolean).join(' · ');
   return `<div class="bdg"><div class="t" style="background:${TCOL[t]||TCOL.etc}"><span>${esc(TYPES[t]||'참가자')}</span><i>MJC PARTNERS DAY 2027</i></div>
-<div class="m"><div>${p.award?'<span class="s">★ 시상 대상</span>':''}<div class="n" style="font-size:${nameSize(String(p.name||''))}">${esc(p.name)}</div><div class="o" style="font-size:${fit(org,20,10)}">${esc(org)}</div>${sub?`<div class="p" style="font-size:${fit(sub,17,8.5)}">${esc(sub)}</div>`:''}</div><div class="q">${qrSvg(String(p.regNo||''),'17mm')}</div></div>
+<div class="m"><div>${p.award?'<span class="s">★ 시상 대상</span>':''}<div class="n" style="font-size:${nameSize(String(p.name||''))}">${esc(p.name)}</div><div class="o" style="font-size:${fit(org,15,10)}">${esc(org)}</div>${sub?`<div class="p" style="font-size:${fit(sub,12,8.5)}">${esc(sub)}</div>`:''}</div><div class="q">${qrSvg(String(p.regNo||''),'17mm')}</div></div>
 <div class="f"><span class="l"><img src="${LOGO_S}" alt=""><img class="w" src="${LOGO_W}" alt="명지전문대학"></span><span class="r">2027. 1. 28. · 호텔 나루 서울 2층 나루 볼룸<br><b>${esc(p.regNo)}</b></span></div></div>`;
 }
 function badgeList(){
