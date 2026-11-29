@@ -175,7 +175,7 @@ input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);backgro
 table.list{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.list th{font-size:13px;color:var(--mute);white-space:nowrap}
-table.list tr.sub td{background:var(--pale)}
+table.list tr.cmp td{background:var(--pale)}
 .ctl select{min-height:34px;padding:4px 6px;font-size:13px;width:auto;margin:0 4px 4px 0}
 .lookup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 26px}
 .lookup summary{cursor:pointer;font-weight:700;color:var(--royal)}
@@ -721,7 +721,7 @@ function renderAdmin(){
   $('#tbl tbody').innerHTML=list.length?list.flatMap(r=>people(r).map(p=>{
     const ctl=p.rep?`<select data-act="type" data-reg="${esc(r.regNo)}" aria-label="구분 변경">${sameTrack(r.type).map(t=>`<option value="${t}"${t===r.type?' selected':''}>${esc(TYPES[t])}</option>`).join('')}</select>
       <select data-act="status" data-reg="${esc(r.regNo)}" aria-label="상태 변경">${Object.keys(ST).map(s=>`<option value="${s}"${s===r.status?' selected':''}>${ST[s]}</option>`).join('')}</select>`:'';
-    return `<tr class="${p.rep?'':'sub'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td><label class="check" style="font-size:13px"><input type="checkbox" data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}"${p.award?' checked':''}><span>시상</span></label></td>${cell(ST[p.status]||'')}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
+    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td><label class="check" style="font-size:13px"><input type="checkbox" data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}"${p.award?' checked':''}><span>시상</span></label></td>${cell(ST[p.status]||'')}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
    :'<tr><td colspan="11">아직 접수된 신청이 없습니다.</td></tr>';
   renderBadges();
 }
