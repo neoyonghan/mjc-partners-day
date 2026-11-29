@@ -159,6 +159,8 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .stat .l{font-size:13px;color:var(--mute)}
 .meter{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--royal)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+#periodForm{display:block}.prow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end}@media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr)}}
+input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #ddcfb6;border-radius:10px;padding:10px 12px;min-height:50px}
 .tools input{max-width:280px}
 table.list{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
@@ -205,7 +207,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <div><dt>일시</dt><dd><span class="num">2027. 1. 28.</span> (목) <span class="num">10:00 ~ 14:30</span><small>09:30 등록 시작</small></dd></div>
         <div><dt>장소</dt><dd>호텔 나루 서울 엠갤러리<small>2층 나루 볼룸</small></dd></div>
         <div><dt>초청 대상</dt><dd>가족회사 · ICC협의회 · 산업체 · 교직원<small>중식 · 기념품 제공, 경품 추첨</small></dd></div>
-        <div><dt>사전 접수 기간</dt><dd><span class="num">2026. 12. 20.</span> (일) ~ <span class="num">2027. 1. 20.</span> (수)<small>정원 도달 시 대기 접수</small></dd></div>
+        <div><dt>사전 접수 기간</dt><dd><span id="heroPeriod"><span class="num">2026. 12. 20.</span> (일) ~ <span class="num">2027. 1. 20.</span> (수)</span><small>정원 도달 시 대기 접수</small></dd></div>
       </dl>
       <a class="cta" href="#apply">참석 신청하기</a>
     </div>
@@ -403,6 +405,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <button class="btn" id="reload" type="button">새로고침</button>
       <span class="help" id="adminMsg"></span>
     </div>
+    <form class="panel" id="periodForm" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>사전 접수 기간</h3>
+      <p class="help" style="margin:0 0 12px">날짜는 한국 시간 기준입니다. 시작일 0시부터 마감일 밤 12시까지 접수 · 수정을 받고, 온라인 취소는 취소 마감일 밤 12시까지 받습니다. 저장하면 신청 페이지 안내 문구와 서버 접수 제한이 바로 바뀝니다.</p>
+      <div class="prow">
+        <label class="f"><span>접수 시작일</span><input type="date" id="pdOpen" required></label>
+        <label class="f"><span>접수 · 수정 마감일</span><input type="date" id="pdClose" required></label>
+        <label class="f"><span>온라인 취소 마감일</span><input type="date" id="pdCancel" required></label>
+        <button class="btn pri" type="submit" id="pdSave">기간 저장</button>
+      </div>
+      <p class="help" id="pdMsg" aria-live="polite" style="margin:10px 0 0"></p>
+    </form>
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>명찰 제작</h3>
       <p class="help" style="margin:0 0 12px">대표 신청자와 동반자를 한 사람씩 명찰로 만듭니다. 취소자와 대기자는 빼고, 구분 순서 · 이름 가나다순으로 A4 한 장에 8매(가로형 90×60mm)씩 배치하며 접수번호 QR을 넣습니다. 위의 검색 · 필터를 따르므로 추가 접수자만 따로 뽑을 수 있습니다. 내려받은 파일을 브라우저로 열고 '인쇄'를 누르세요.</p>
@@ -453,7 +466,15 @@ $('#sched').innerHTML=PROGRAM.map(p=>`<li class="${p[3]||''}"><time class="num">
 const ev=new Date('2027-01-28T10:00:00+09:00');
 const dd=Math.ceil((ev-new Date())/864e5);
 $('#dday').textContent=dd>0?`행사까지 D-${dd}`:dd===0?'오늘 행사':'행사 종료';
-const OPEN=new Date('2026-12-20T00:00:00+09:00'),CLOSE=new Date('2027-01-21T00:00:00+09:00');
+let OPEN=new Date('2026-12-20T00:00:00+09:00'),CLOSE=new Date('2027-01-21T00:00:00+09:00'),CANCEL=new Date('2027-01-28T00:00:00+09:00');
+/* period dates: KST calendar days; CLOSE/CANCEL are exclusive (next day 0시) */
+const KST=9*36e5,WD='일월화수목금토';
+const kday=d=>new Date(+d+KST);
+const ymd=d=>kday(d).toISOString().slice(0,10);
+const lastDay=d=>new Date(+d-1);
+const fmtLong=d=>{const k=kday(d);return `${k.getUTCFullYear()}년 ${k.getUTCMonth()+1}월 ${k.getUTCDate()}일(${WD[k.getUTCDay()]})`};
+const fmtMD=d=>{const k=kday(d);return `${k.getUTCMonth()+1}월 ${k.getUTCDate()}일`};
+const fmtDot=d=>{const k=kday(d);return `<span class="num">${k.getUTCFullYear()}. ${k.getUTCMonth()+1}. ${k.getUTCDate()}.</span> (${WD[k.getUTCDay()]})`};
 const phase=()=>{const n=new Date();return n<OPEN?'before':n>=CLOSE?'after':'open'};
 
 const qrSvg=(text,px)=>{try{if(typeof qrcode!=='function')return'';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:2,margin:0,scalable:true}).replace('<svg ',`<svg style="width:${px};height:${px};display:block" `)}catch(e){return''}};
@@ -549,6 +570,27 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
  PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 교직원 간 구분 변경은 할 수 없습니다.'};
+ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
+function periodText(){
+  ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
+  ERR.PD_EDIT_CLOSED=`접수 마감(${fmtMD(lastDay(CLOSE))}) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.`;
+  ERR.PD_CANCEL_CLOSED=`온라인 취소는 ${fmtMD(lastDay(CANCEL))}까지 가능합니다. 산학협력단에 문의해 주세요.`;
+  $('#heroPeriod').innerHTML=`${fmtDot(OPEN)} ~ ${fmtDot(lastDay(CLOSE))}`;
+}
+function applyPeriod(p){if(!p||!p.open)return;OPEN=new Date(p.open);CLOSE=new Date(p.close);CANCEL=new Date(p.cancelUntil);
+  periodText();gate();
+  $('#pdOpen').value=ymd(OPEN);$('#pdClose').value=ymd(lastDay(CLOSE));$('#pdCancel').value=ymd(lastDay(CANCEL));}
+async function loadPeriod(){try{applyPeriod(await rpc('pd_period'))}catch(e){}}
+const nextDay0=s=>new Date(new Date(s+'T00:00:00+09:00').getTime()+864e5).toISOString();
+$('#periodForm').addEventListener('submit',async e=>{e.preventDefault();
+  const o=$('#pdOpen').value,c=$('#pdClose').value,x=$('#pdCancel').value,m=$('#pdMsg');
+  if(!o||!c||!x){m.textContent='세 날짜를 모두 입력해 주세요.';return}
+  if(o>c){m.textContent='접수 시작일이 마감일보다 늦습니다.';return}
+  if(x<c){m.textContent='취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';return}
+  $('#pdSave').disabled=true;m.textContent='저장 중입니다…';
+  try{applyPeriod(await rpc('pd_admin_set_period',{p_open:new Date(o+'T00:00:00+09:00').toISOString(),p_close:nextDay0(c),p_cancel:nextDay0(x)}));
+    m.textContent=`저장했습니다. 접수 ${fmtLong(OPEN)} ~ ${fmtLong(lastDay(CLOSE))}, 온라인 취소 ${fmtLong(lastDay(CANCEL))}까지.`}
+  catch(err){m.textContent=errMsg(err)}finally{$('#pdSave').disabled=false}});
 const errMsg=e=>{const m=String(e?.message||e||'');return ERR[m]||(m.startsWith('PD_INVALID')?'입력 내용을 다시 확인해 주세요. ('+m.slice(11)+')':'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')};
 async function rpc(fn,args){if(!sb)throw new Error('offline');const{data,error}=await sb.rpc(fn,args);if(error)throw error;if(data&&data.error)throw new Error(data.error);return data}
 
@@ -576,7 +618,7 @@ function resetForm(){current=null;f.reset();compBox.innerHTML='';compSync();sync
 
 let current=null,auth=null,isAdmin=false,seats=null;
 function gate(){const g=$('#gate'),p=phase();g.hidden=p==='open';
-  g.textContent=p==='before'?`사전 접수는 2026년 12월 20일(일) 0시에 시작됩니다. 이미 접수하신 분은 '내 접수 조회'를 이용해 주세요.${isAdmin?' (관리자는 대리 등록이 가능합니다)':''}`:`사전 접수가 2027년 1월 20일(수)로 마감되었습니다.${isAdmin?' (관리자는 추가 등록이 가능합니다)':''}`;}
+  g.textContent=p==='before'?`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다. 이미 접수하신 분은 '내 접수 조회'를 이용해 주세요.${isAdmin?' (관리자는 대리 등록이 가능합니다)':''}`:`사전 접수가 ${fmtLong(lastDay(CLOSE))}로 마감되었습니다.${isAdmin?' (관리자는 추가 등록이 가능합니다)':''}`;}
 async function loadSeats(){try{seats=await rpc('pd_seats');seatbar()}catch(e){}}
 function seatbar(){if(!seats)return;$('#remInd').textContent=Math.max(0,seats.capInd-seats.ind);$('#remFac').textContent=Math.max(0,seats.capFac-seats.fac)}
 
@@ -741,12 +783,12 @@ $('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;r
 (async()=>{
   try{const n=localStorage.getItem('pd27_regNo');if(n)$('#lkNo').value=n}catch(_){}
   if(!sb){$('#status').textContent='접수 서버에 연결하지 못했습니다. 새로고침해 주세요.';return}
-  loadSeats();setInterval(loadSeats,60000);
+  loadSeats();loadPeriod();setInterval(()=>{loadSeats();loadPeriod()},60000);
   const{data}=await sb.auth.getSession();auth=data.session;
   if(auth||wantAdmin)await enterAdmin();
   setInterval(()=>{if(isAdmin&&!document.hidden)refreshAdmin()},30000);
 })();
-compSync();sync();gate();
+compSync();sync();periodText();gate();
 }
 </script>
 </body>
