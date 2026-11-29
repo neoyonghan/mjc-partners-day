@@ -747,6 +747,15 @@ function renderDraws(){
 async function loadDraws(){[draws,prizes]=await Promise.all([rpc('pd_admin_draws'),rpc('pd_admin_prizes')]);renderDraws();renderPrizes()}
 $('#drawList').addEventListener('click',async e=>{const no=e.target.dataset.undraw;if(!no||!confirm(`${no} 추첨 기록을 지울까요? 다시 추첨 대상이 됩니다.`))return;
   try{await rpc('pd_admin_draw_set',{p_no:no,p_act:'delete'});await loadDraws();renderAdmin()}catch(err){$('#drawMsg').textContent=errMsg(err)}});
+/* draw sounds: synthesized with Web Audio, no files; failures are silent so a draw never breaks */
+let AC;
+function tone(f,t,d,type,v){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+const sfx=fn=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();fn(AC.currentTime+.01)}catch(e){}};
+const tick=k=>sfx(t=>tone(520+k*14,t,.05,'square',.05)); // pitch climbs as the shuffle runs
+const fanfare=()=>sfx(t=>{[523.25,659.25,783.99].forEach((f,i)=>tone(f,t+i*.11,.18,'square',.1));
+  [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,t+.36,1.3,'triangle',.13));tone(1046.5,t+.36,1.3,'square',.04);
+  [2093,2637,3136,4186].forEach((f,i)=>tone(f,t+.5+i*.07,.35,'sine',.05))});
 let lastNo=null;
 function showDrawn(p){$('#dsNo').textContent=p?p.no:'경품 추첨';$('#dsName').textContent=p?.name||'';$('#dsOrg').textContent=p?.org||''}
 async function drawOne(){
@@ -756,9 +765,9 @@ async function drawOne(){
     const res=rpc('pd_admin_draw',{p_prize:prizes.length?$('#dsPrize').value:null});
     // shuffle display for ~2s; purely cosmetic, the winner comes from the server
     const P=rows.flatMap(people).filter(p=>p.status!=='cancelled');
-    if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+2000;
-      while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
-    const w=await res;lastNo=w.no;showDrawn(w);$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
+    if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+2000;let k=0;
+      while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});tick(k++);await new Promise(r=>setTimeout(r,70))}}
+    const w=await res;lastNo=w.no;showDrawn(w);fanfare();$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
   }catch(err){showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
   go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});
 }
