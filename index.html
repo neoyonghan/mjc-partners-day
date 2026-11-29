@@ -409,7 +409,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="tools">
         <button class="btn pri" id="bdl" type="button">명찰 인쇄 파일 내려받기</button>
         <button class="btn" id="bcp" type="button">명찰 데이터 복사 (업체 의뢰용)</button>
+        <button class="btn" id="bfull" type="button">A4 인쇄 미리보기</button>
         <span class="help" id="bmsg"></span>
+      </div>
+      <div class="bbar">
+        <span class="seg" id="bview" role="group" aria-label="미리보기 대상"><button type="button" data-v="real">실제 접수자</button><button type="button" data-v="sample">디자인 견본 (구분별)</button></span>
+        <label class="check"><input type="checkbox" id="bzoom"><span>크게 보기</span></label>
       </div>
       <div class="bprev" id="bprev"></div>
     </div>
@@ -667,7 +672,9 @@ const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:gr
 .bdg .q{width:17mm;height:17mm}.bdg .q svg{width:17mm!important;height:17mm!important}
 .bdg .f{display:flex;justify-content:space-between;align-items:center;padding:0 5mm;font-size:7.5pt;color:#56627e;border-top:.4mm solid #c59b27}
 .bdg .f b{font-variant-numeric:tabular-nums;color:#0f2342}`;
-document.head.insertAdjacentHTML('beforeend',`<style>${BCSS}.bprev{display:flex;flex-wrap:wrap;gap:12px}.bprev .bdg{box-shadow:0 4px 14px rgba(0,0,0,.14);border:0}.bprev .more{align-self:center;color:var(--mute);font-size:14px}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>${BCSS}.bprev{display:flex;flex-wrap:wrap;gap:12px}.bprev .bdg{box-shadow:0 4px 14px rgba(0,0,0,.14);border:0}.bprev .more{align-self:center;color:var(--mute);font-size:14px;flex-basis:100%}.bprev{padding:16px;background:#eceef3;border-radius:12px;margin-top:4px;overflow-x:auto}.bprev.big{gap:20px}.bprev.big .bdg{zoom:1.25}
+.bbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:14px 0 10px}.bbar .check{margin:0;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg button{font:inherit;font-size:14px;border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--mute)}.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--royal);color:#fff;font-weight:600}</style>`);
 const nameSize=n=>n.length<=3?'28pt':n.length<=5?'22pt':n.length<=8?'17pt':'13pt';
 function badge(p){
   const t=p.type||'etc',org=isSt(t)?'명지전문대학 '+(p.org||''):(p.org||'');
@@ -681,8 +688,24 @@ function badgeList(){
   return filtered().flatMap(people).filter(p=>p.status==='active'&&(!q||(String(p.name)+String(p.org)+String(p.regNo)).toLowerCase().includes(q)))
    .sort((a,b)=>(ORD.indexOf(a.type)-ORD.indexOf(b.type))||String(a.name).localeCompare(String(b.name),'ko'));
 }
-function renderBadges(){const L=badgeList();
-  $('#bprev').innerHTML=L.length?L.slice(0,4).map(badge).join('')+`<span class="more">${L.length>4?`외 ${L.length-4}매 · `:''}총 ${L.length}매, A4 ${Math.ceil(L.length/8)}장</span>`:'<span class="more">출력할 접수자가 없습니다.</span>';}
+const SAMPLE=[
+  {type:'premium',name:'홍길동',org:'(주)미래테크',position:'대표이사',award:true,regNo:'MJC27-0001'},
+  {type:'family',name:'김민서',org:'한빛정밀(주)',position:'연구소장',regNo:'MJC27-0002'},
+  {type:'icc',name:'박서준',org:'대한산업협회',position:'부장',regNo:'MJC27-0003-1'},
+  {type:'etc',name:'최유나',org:'서울창업지원센터',position:'매니저',regNo:'MJC27-0004'},
+  {type:'faculty',name:'이준호',org:'컴퓨터공학과',position:'교수',award:true,regNo:'MJC27-0005'},
+  {type:'employee',name:'정하늘',org:'산학협력단',position:'팀장',regNo:'MJC27-0006'}];
+let bview='real';
+function renderBadges(){const L=badgeList(),sample=bview==='sample'||!L.length;
+  document.querySelectorAll('#bview button').forEach(b=>b.classList.toggle('on',b.dataset.v===(sample?'sample':'real')));
+  $('#bprev').innerHTML=sample
+   ?SAMPLE.map(badge).join('')+`<span class="more">견본 이름입니다. ${L.length?`실제 접수자 ${L.length}매는 '실제 접수자'에서 보세요.`:'접수가 들어오면 실제 명찰로 바뀝니다.'}</span>`
+   :L.slice(0,8).map(badge).join('')+`<span class="more">${L.length>8?`외 ${L.length-8}매 · `:''}총 ${L.length}매, A4 ${Math.ceil(L.length/8)}장</span>`;}
+$('#bview').onclick=e=>{const b=e.target.closest('button');if(b){bview=b.dataset.v;renderBadges()}};
+$('#bzoom').onchange=e=>$('#bprev').classList.toggle('big',e.target.checked);
+$('#bfull').onclick=()=>{const L=badgeList(),S=bview==='sample'||!L.length?SAMPLE:L;
+  const w=window.open(URL.createObjectURL(new Blob([sheetFile(S)],{type:'text/html;charset=utf-8'})),'_blank');
+  if(!w)$('#bmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
 function sheetFile(L){
   const pages=[];for(let i=0;i<L.length;i+=8)pages.push(L.slice(i,i+8));
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 명찰 (${L.length}매)</title>
