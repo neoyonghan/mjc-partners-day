@@ -747,13 +747,21 @@ function renderDraws(){
 async function loadDraws(){[draws,prizes]=await Promise.all([rpc('pd_admin_draws'),rpc('pd_admin_prizes')]);renderDraws();renderPrizes()}
 $('#drawList').addEventListener('click',async e=>{const no=e.target.dataset.undraw;if(!no||!confirm(`${no} 추첨 기록을 지울까요? 다시 추첨 대상이 됩니다.`))return;
   try{await rpc('pd_admin_draw_set',{p_no:no,p_act:'delete'});await loadDraws();renderAdmin()}catch(err){$('#drawMsg').textContent=errMsg(err)}});
-/* draw sounds: whoosh + toms roll while shuffling, orchestra hit + big hit on reveal; play errors are ignored so a draw never breaks */
-const SFX=Object.fromEntries(['whoosh','toms','orch-hit','big-hit'].map(n=>{const a=new Audio(`assets/sfx/${n}.mp3`);a.preload='auto';return[n,a]}));
-const play=(n,v=1)=>{const a=SFX[n];clearInterval(a.fade);a.volume=v;a.currentTime=0;a.play().catch(()=>{})};
-const fadeOut=n=>{const a=SFX[n];clearInterval(a.fade);a.fade=setInterval(()=>{if(a.volume>.1)a.volume-=.1;else{a.pause();clearInterval(a.fade)}},30)};
-const rollStart=()=>{play('whoosh',.7);play('toms')};
-const rollStop=()=>{fadeOut('whoosh');fadeOut('toms')};
-const reveal=()=>{rollStop();play('orch-hit');play('big-hit',.8)};
+/* draw sounds: 3 sets of [roll while shuffling, hits on reveal] as [file, volume]; one is picked at random per draw (never the same twice in a row).
+   Loaded only when the draw screen opens so public visitors don't download them; play errors are ignored so a draw never breaks */
+const SETS=[
+  {roll:[['whoosh',.7],['toms',1]],hit:[['orch-hit',1],['big-hit',.8]]},
+  {roll:[['drums',1]],hit:[['stab',1],['big-hit',.8]]},
+  {roll:[['toms',1]],hit:[['orch-hit',1],['stab',.9]]}];
+const SFX={};
+const sfx=n=>SFX[n]||(SFX[n]=Object.assign(new Audio(`assets/sfx/${n}.mp3`),{preload:'auto'}));
+const preloadSfx=()=>SETS.forEach(s=>[...s.roll,...s.hit].forEach(([n])=>sfx(n)));
+const play=(n,v)=>{const a=sfx(n);clearInterval(a.fade);a.volume=v;a.currentTime=0;a.play().catch(()=>{})};
+const fadeOut=n=>{const a=SFX[n];if(!a)return;clearInterval(a.fade);a.fade=setInterval(()=>{if(a.volume>.1)a.volume-=.1;else{a.pause();clearInterval(a.fade)}},30)};
+let set=null;
+const rollStart=()=>{const o=SETS.filter(s=>s!==set);set=o[Math.floor(Math.random()*o.length)];set.roll.forEach(([n,v])=>play(n,v))};
+const rollStop=()=>Object.keys(SFX).forEach(fadeOut);
+const reveal=()=>{rollStop();set.hit.forEach(([n,v])=>play(n,v))};
 let lastNo=null;
 function showDrawn(p){$('#dsNo').textContent=p?p.no:'경품 추첨';$('#dsName').textContent=p?.name||'';$('#dsOrg').textContent=p?.org||''}
 async function drawOne(){
@@ -770,7 +778,7 @@ async function drawOne(){
   }catch(err){rollStop();showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
   go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});
 }
-$('#drawOpen').onclick=()=>{showDrawn(null);lastNo=null;$('#dsAbsent').hidden=true;$('#dsGo').textContent='추첨';$('#dsMsg').textContent='';$('#drawScreen').hidden=false;
+$('#drawOpen').onclick=()=>{preloadSfx();showDrawn(null);lastNo=null;$('#dsAbsent').hidden=true;$('#dsGo').textContent='추첨';$('#dsMsg').textContent='';$('#drawScreen').hidden=false;
   $('#drawScreen').requestFullscreen?.().catch(()=>{});$('#dsGo').focus()};
 $('#dsGo').onclick=drawOne;
 $('#dsAbsent').onclick=async()=>{if(!lastNo)return;try{await rpc('pd_admin_draw_set',{p_no:lastNo,p_act:'absent'});await drawOne()}catch(err){$('#dsMsg').textContent=errMsg(err)}};
