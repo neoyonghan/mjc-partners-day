@@ -4,16 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARTNERS DAY 2027 사전 접수</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
 /* VOICE: formal invitation from a college to its partners; warm, exact, ceremonial but plain.
    IDEA: an event pass: the lanyard badge you fill in yourself, then a ticket with QR at the end.
    PICTURE: a live name badge on a deep navy field, writing itself as the form is typed.
-   COLOUR and TYPE: warm ivory paper, espresso ink, champagne gold rules, bronze actions; Noto Serif KR headings + IBM Plex Sans KR body + Space Grotesk numerals.
+   COLOUR and TYPE: warm ivory paper, espresso ink, champagne gold rules, bronze actions; Pretendard throughout (tabular numerals).
    LAYOUT: seat bar, ivory hero (facts + badge), keynote strip, then form beside a sticky programme / venue rail. */
 :root{color-scheme:light;
 --bg:#fffdf8;--card:#fffdf9;--ink:#2b2118;--mute:#6e6254;
@@ -22,10 +20,10 @@
 --pale:#f7f1e6;--line:#e9dfcd;--coral:#c2412b;--ok:#0f7a4a;
 --shadow:0 1px 2px rgba(58,42,28,.04),0 8px 24px -12px rgba(58,42,28,.12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--pale);color:var(--ink);font:17px/1.7 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--pale);color:var(--ink);font:17px/1.7 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
 .band{padding:clamp(36px,5vw,72px) max(5vw,18px)}
 .wrap{max-width:1240px;margin:0 auto}
-.num{font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
 /* seat bar */
@@ -33,7 +31,7 @@ body{margin:0;background:var(--pale);color:var(--ink);font:17px/1.7 "IBM Plex Sa
 .seatbar .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
 .seatbar b{color:var(--ink)}.seatbar .g{color:var(--royal);font-weight:700;background:var(--royal-soft);border-radius:99px;padding:2px 12px}
 /* hero */
-h1,h2,.sub,.keynote h2,legend{font-family:"Noto Serif KR","IBM Plex Sans KR",serif}
+h1,h2,.sub,.keynote h2,legend{letter-spacing:-.025em}h1,h2{font-weight:800}
 .hero{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-top:6px double var(--gold);border-bottom:1px solid var(--line)}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 90% at 100% 0,rgba(140,90,23,.07),transparent 70%);pointer-events:none}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
@@ -54,7 +52,7 @@ h1 .gold{color:var(--royal)}
 .desc b{color:var(--ink);font-weight:600}
 .badge{width:min(280px,100%);background:#fff;color:var(--navy);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
 .badge .top{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;background:var(--navy);font-weight:700}
-.badge .top i{font-style:normal;font-family:"Space Grotesk",sans-serif;font-size:11px;color:#f0dc9c}
+.badge .top i{font-style:normal;font-variant-numeric:tabular-nums;font-size:11px;color:#f0dc9c}
 .badge .body{padding:18px 16px 14px;text-align:center;min-height:130px}
 .b-star{display:inline-block;font-size:12px;font-weight:700;background:var(--goldbg);color:var(--gold-ink);border:1px solid var(--gold);border-radius:6px;padding:2px 8px;margin-bottom:8px}
 .b-name{font-size:28px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
@@ -72,6 +70,7 @@ h1 .gold{color:var(--royal)}
 /* main */
 .main .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 h2{font-size:30px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+.adminHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}.adminHead h2{margin:0}
 h3{font-size:19px;margin:0 0 12px}
 .lead{color:var(--mute);margin:0 0 24px}
 form{display:grid;gap:26px}
@@ -385,7 +384,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="admin band" id="admin" hidden>
   <div class="wrap">
-    <h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2>
+    <div class="adminHead"><h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2><button class="btn" id="logout" type="button" hidden>로그아웃</button></div>
     <form id="adminLogin" class="tools" style="margin-top:14px">
       <input type="email" id="lgEmail" placeholder="관리자 이메일" autocomplete="username" aria-label="관리자 이메일">
       <input type="password" id="lgPw" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호" style="max-width:220px">
@@ -402,7 +401,6 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <button class="btn pri" id="dl" type="button">CSV 내려받기</button>
       <button class="btn" id="cp" type="button">CSV 복사</button>
       <button class="btn" id="reload" type="button">새로고침</button>
-      <button class="btn" id="logout" type="button">로그아웃</button>
       <span class="help" id="adminMsg"></span>
     </div>
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
@@ -657,9 +655,9 @@ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('#ad
 $('#dl').onclick=()=>{download('PARTNERS_DAY_2027_사전접수.csv',csv(),'text/csv;charset=utf-8');$('#adminMsg').textContent=''};
 
 /* name badges */
-const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:grid;grid-template-rows:10mm 1fr 9mm;overflow:hidden;font-family:"IBM Plex Sans KR",sans-serif;border:.2mm dashed #b9c0d6;box-sizing:border-box;word-break:keep-all}
+const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:grid;grid-template-rows:10mm 1fr 9mm;overflow:hidden;font-family:"Pretendard Variable",Pretendard,sans-serif;border:.2mm dashed #b9c0d6;box-sizing:border-box;word-break:keep-all}
 .bdg .t{display:flex;align-items:center;justify-content:space-between;padding:0 5mm;color:#fff;font-weight:700;font-size:10pt}
-.bdg .t i{font-style:normal;font-family:"Space Grotesk",sans-serif;font-size:7.5pt;color:#f0dc9c}
+.bdg .t i{font-style:normal;font-variant-numeric:tabular-nums;font-size:7.5pt;color:#f0dc9c}
 .bdg .m{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3mm;padding:0 5mm}
 .bdg .m>div{text-align:center;display:grid;gap:1mm;justify-items:center}
 .bdg .s{font-size:7.5pt;font-weight:700;color:#7a5a08;background:#f6eed6;border:.3mm solid #c59b27;border-radius:1mm;padding:.3mm 2mm}
@@ -668,7 +666,7 @@ const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:gr
 .bdg .p{font-size:8.5pt;color:#56627e}
 .bdg .q{width:17mm;height:17mm}.bdg .q svg{width:17mm!important;height:17mm!important}
 .bdg .f{display:flex;justify-content:space-between;align-items:center;padding:0 5mm;font-size:7.5pt;color:#56627e;border-top:.4mm solid #c59b27}
-.bdg .f b{font-family:"Space Grotesk",sans-serif;color:#0f2342}`;
+.bdg .f b{font-variant-numeric:tabular-nums;color:#0f2342}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${BCSS}.bprev{display:flex;flex-wrap:wrap;gap:12px}.bprev .bdg{box-shadow:0 4px 14px rgba(0,0,0,.14);border:0}.bprev .more{align-self:center;color:var(--mute);font-size:14px}</style>`);
 const nameSize=n=>n.length<=3?'28pt':n.length<=5?'22pt':n.length<=8?'17pt':'13pt';
 function badge(p){
@@ -688,7 +686,7 @@ function renderBadges(){const L=badgeList();
 function sheetFile(L){
   const pages=[];for(let i=0;i<L.length;i+=8)pages.push(L.slice(i,i+8));
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 명찰 (${L.length}매)</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
 .bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
 .pg{width:210mm;height:297mm;margin:10mm auto;background:#fff;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:60mm;justify-content:center;align-content:center;gap:4mm 6mm;break-after:page;box-sizing:border-box}
@@ -706,7 +704,7 @@ $('#bcp').onclick=async()=>{const L=badgeList();
 const wantAdmin=new URLSearchParams(location.search).has('admin');
 async function enterAdmin(){
   try{isAdmin=!!(await rpc('pd_is_admin'))}catch(e){isAdmin=false}
-  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;
+  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;
   $('#adminWho').textContent=isAdmin?`관리자로 로그인했습니다 (${auth?.user?.email||''}). 이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.`:'';
   if(auth&&!isAdmin)$('#loginMsg').textContent='이 계정은 PARTNERS DAY 관리자로 등록되어 있지 않습니다.';
   gate();if(isAdmin)refreshAdmin();
