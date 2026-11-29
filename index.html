@@ -466,6 +466,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
 </section>
 <div id="drawScreen" role="dialog" aria-modal="true" aria-label="경품 추첨" hidden>
+  <label style="font-size:clamp(18px,2.4vw,32px);font-weight:700;color:var(--gold)"><span class="hp">경품 선택</span><select id="dsPrize" style="font:inherit;color:inherit;background:transparent;border:1px solid var(--gold);border-radius:10px;padding:6px 14px;max-width:90vw"></select></label>
   <div id="dsNo" class="num" aria-live="polite">경품 추첨</div><div id="dsName"></div><div id="dsOrg"></div>
   <p id="dsMsg" aria-live="polite"></p>
   <div class="tools" style="justify-content:center"><button class="btn pri" id="dsGo" type="button">추첨</button><button class="btn" id="dsAbsent" type="button" hidden>불참 · 다시 뽑기</button><button class="btn" id="dsClose" type="button">닫기</button></div>
@@ -731,14 +732,19 @@ $('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-a
   try{const r=await rpc('pd_admin_set',{p_reg:el.dataset.reg,patch});rows=rows.map(x=>x.regNo===r.regNo?r:x);$('#adminMsg').textContent=`${r.regNo} 변경했습니다.`;renderAdmin();loadSeats()}
   catch(err){$('#adminMsg').textContent=errMsg(err);renderAdmin()}});
 /* ---------- prize draw (server picks + stores; client only animates) ---------- */
-let draws=[];
-const drawLabel=no=>{const d=draws.find(x=>x.no===no);return d?(d.absent?'불참':'당첨'):''};
+let draws=[],prizes=[];
+const drawLabel=no=>{const d=draws.find(x=>x.no===no);return d?(d.absent?'불참':'당첨'+(d.prize?` (${d.prize})`:'')):''};
+// keep the chosen prize unless it ran out; then move to the next prize with stock
+function renderPrizes(){const s=$('#dsPrize'),cur=s.value,left=p=>p.qty-p.won;
+  s.hidden=!prizes.length;
+  s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}"${left(p)>0?'':' disabled'}>${esc(p.name)} · 남은 ${left(p)}/${p.qty}</option>`).join('');
+  const keep=prizes.find(p=>p.name===cur&&left(p)>0)||prizes.find(p=>left(p)>0);if(keep)s.value=keep.name}
 const person=no=>rows.flatMap(people).find(p=>p.regNo===no);
 function renderDraws(){
-  $('#drawList').innerHTML=draws.map(d=>{const p=person(d.no);return `<li>${esc(d.no)} ${esc(p?.name||'')} · ${esc(p?.org||'')} — <b>${d.absent?'불참':'당첨'}</b> <button class="btn" type="button" data-undraw="${esc(d.no)}" style="min-height:32px;padding:0 10px;font-size:13px">기록 삭제</button></li>`}).join('');
+  $('#drawList').innerHTML=draws.map(d=>{const p=person(d.no);return `<li>${esc(d.no)} ${esc(p?.name||'')} · ${esc(p?.org||'')} — <b>${esc(drawLabel(d.no))}</b> <button class="btn" type="button" data-undraw="${esc(d.no)}" style="min-height:32px;padding:0 10px;font-size:13px">기록 삭제</button></li>`}).join('');
   $('#drawMsg').textContent=`당첨 ${draws.filter(d=>!d.absent).length}명 · 불참 ${draws.filter(d=>d.absent).length}명`;
 }
-async function loadDraws(){draws=await rpc('pd_admin_draws');renderDraws()}
+async function loadDraws(){[draws,prizes]=await Promise.all([rpc('pd_admin_draws'),rpc('pd_admin_prizes')]);renderDraws();renderPrizes()}
 $('#drawList').addEventListener('click',async e=>{const no=e.target.dataset.undraw;if(!no||!confirm(`${no} 추첨 기록을 지울까요? 다시 추첨 대상이 됩니다.`))return;
   try{await rpc('pd_admin_draw_set',{p_no:no,p_act:'delete'});await loadDraws();renderAdmin()}catch(err){$('#drawMsg').textContent=errMsg(err)}});
 let lastNo=null;
@@ -746,14 +752,15 @@ function showDrawn(p){$('#dsNo').textContent=p?p.no:'경품 추첨';$('#dsName')
 async function drawOne(){
   const go=$('#dsGo'),ab=$('#dsAbsent');go.disabled=ab.disabled=true;$('#dsMsg').textContent='';
   try{
-    const res=rpc('pd_admin_draw');
+    if(prizes.length&&!prizes.some(p=>p.name===$('#dsPrize').value&&p.qty>p.won))throw new Error('PD_PRIZE_OUT');
+    const res=rpc('pd_admin_draw',{p_prize:prizes.length?$('#dsPrize').value:null});
     // shuffle display for ~2s; purely cosmetic, the winner comes from the server
     const P=rows.flatMap(people).filter(p=>p.status!=='cancelled');
     if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+2000;
       while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
-    const w=await res;lastNo=w.no;showDrawn(w);ab.hidden=false;go.textContent='다음 추첨';
-  }catch(err){showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':errMsg(err)}
-  go.disabled=ab.disabled=false;loadDraws().then(renderAdmin).catch(()=>{});
+    const w=await res;lastNo=w.no;showDrawn(w);$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
+  }catch(err){showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
+  go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});
 }
 $('#drawOpen').onclick=()=>{showDrawn(null);lastNo=null;$('#dsAbsent').hidden=true;$('#dsGo').textContent='추첨';$('#dsMsg').textContent='';$('#drawScreen').hidden=false;
   $('#drawScreen').requestFullscreen?.().catch(()=>{});$('#dsGo').focus()};
