@@ -194,9 +194,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 
 <div class="seatbar"><div class="wrap">
-  <span class="g">선착순 200명</span>
-  <span>산업체 · 기관 잔여 <b class="num" id="remInd">—</b> / 120</span>
-  <span>교직원 잔여 <b class="num" id="remFac">—</b> / 80</span>
+  <span class="g">선착순 <span class="num" id="capAll">200</span>명</span>
+  <span>산업체 · 기관 잔여 <b class="num" id="remInd">—</b> / <span class="num" id="capIndT">120</span></span>
+  <span>교직원 · 학생 잔여 <b class="num" id="remFac">—</b> / <span class="num" id="capFacT">80</span></span>
   <span id="dday"></span>
 </div></div>
 
@@ -211,7 +211,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <dl class="facts">
         <div><dt>일시</dt><dd><span class="num">2027. 1. 28.</span> (목) <span class="num">10:00 ~ 14:30</span><small>09:30 등록 시작</small></dd></div>
         <div><dt>장소</dt><dd>호텔 나루 서울 엠갤러리<small>2층 나루 볼룸</small></dd></div>
-        <div><dt>초청 대상</dt><dd>가족회사 · ICC협의회 · 산업체 · 교직원<small>중식 · 기념품 제공, 경품 추첨</small></dd></div>
+        <div><dt>초청 대상</dt><dd>가족회사 · ICC협의회 · 산업체 · 교직원 · 학생<small>중식 · 기념품 제공, 경품 추첨</small></dd></div>
         <div><dt>사전 접수 기간</dt><dd><span id="heroPeriod"><span class="num">2026. 12. 20.</span> (일) ~ <span class="num">2027. 1. 20.</span> (수)</span><small>정원 도달 시 대기 접수</small></dd></div>
       </dl>
       <a class="cta" href="#apply">참석 신청하기</a>
@@ -266,6 +266,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <div class="opts types">
             <label class="opt"><input type="radio" name="type" value="faculty"><span>교원</span></label>
             <label class="opt"><input type="radio" name="type" value="employee"><span>직원</span></label>
+            <label class="opt"><input type="radio" name="type" value="student"><span>학생</span></label>
           </div>
           <p class="err" id="e-type">참여 구분을 선택해 주세요.</p>
           <p class="help" style="margin:0">프리미엄 가족회사 지정 여부가 확실하지 않으면 '일반 가족회사'를 선택해 주세요. 산학협력단이 확인한 뒤 조정합니다.</p>
@@ -276,9 +277,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <div class="row" id="pf">
             <label class="f" id="w-name"><span class="req">성명</span><input type="text" id="name" autocomplete="name" maxlength="30"><span class="err">성명을 입력해 주세요.</span></label>
             <label class="f" id="w-org"><span class="req" id="orgLabel">소속 기관명</span><input type="text" id="org" maxlength="60"><span class="err">소속을 입력해 주세요.</span></label>
-            <label class="f" id="w-empno" hidden><span class="req">교번</span><input type="text" id="empno" inputmode="numeric" maxlength="20"><span class="err">교번을 입력해 주세요.</span></label>
+            <label class="f" id="w-empno" hidden><span class="req" id="empnoLabel">교번</span><input type="text" id="empno" inputmode="numeric" maxlength="20"><span class="err" id="empnoErr">교번을 입력해 주세요.</span></label>
             <label class="f" id="w-dept"><span>부서</span><input type="text" id="dept" maxlength="40"></label>
-            <label class="f" id="w-position"><span class="req">직위</span><input type="text" id="position" maxlength="30"><span class="err">직위를 입력해 주세요.</span></label>
+            <label class="f" id="w-position"><span class="req" id="posLabel">직위</span><input type="text" id="position" maxlength="30"><span class="err">직위를 입력해 주세요.</span></label>
             <label class="f" id="w-phone"><span class="req">휴대전화</span><input type="tel" id="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"><span class="err">휴대전화 번호를 확인해 주세요.</span><span class="help">접수 조회 · 수정 · 취소 때 본인 확인에 쓰입니다</span></label>
             <label class="f" id="w-email"><span class="req">이메일</span><input type="email" id="email" autocomplete="email" maxlength="80"><span class="err">이메일 형식을 확인해 주세요.</span></label>
           </div>
@@ -404,7 +405,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="tools">
       <input type="text" id="q" placeholder="이름 · 소속 · 접수번호 검색" aria-label="검색">
       <select id="qs" aria-label="상태 필터"><option value="">전체 상태</option><option value="active">접수</option><option value="waitlist">대기</option><option value="cancelled">취소</option></select>
-      <select id="qf" aria-label="구분 필터"><option value="">전체 구분</option><option value="premium">프리미엄 가족회사</option><option value="family">일반 가족회사</option><option value="icc">ICC협의회</option><option value="etc">일반 산업체 · 유관기관</option><option value="faculty">교원</option><option value="employee">직원</option></select>
+      <select id="qf" aria-label="구분 필터"><option value="">전체 구분</option><option value="premium">프리미엄 가족회사</option><option value="family">일반 가족회사</option><option value="icc">ICC협의회</option><option value="etc">일반 산업체 · 유관기관</option><option value="faculty">교원</option><option value="employee">직원</option><option value="student">학생</option></select>
       <button class="btn pri" id="dl" type="button">CSV 내려받기</button>
       <button class="btn" id="cp" type="button">CSV 복사</button>
       <button class="btn" id="reload" type="button">새로고침</button>
@@ -420,6 +421,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <button class="btn pri" type="submit" id="pdSave">기간 저장</button>
       </div>
       <p class="help" id="pdMsg" aria-live="polite" style="margin:10px 0 0"></p>
+    </form>
+    <form class="panel" id="capForm" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>참석 목표 인원 (정원)</h3>
+      <p class="help" style="margin:0 0 12px">정원을 넘는 신청은 대기로 접수됩니다. 정원을 늘려도 기존 대기자는 자동으로 바뀌지 않으니, 아래 표에서 상태를 '접수'로 바꿔 주세요. 저장하면 신청 페이지 잔여석 표시와 서버 정원 판정이 바로 바뀝니다.</p>
+      <div class="prow" style="grid-template-columns:repeat(2,minmax(0,1fr)) auto">
+        <label class="f"><span>산업체 · 기관 (명)</span><input type="number" id="cpInd" min="0" max="2000" step="1" required></label>
+        <label class="f"><span>교직원 · 학생 (명)</span><input type="number" id="cpFac" min="0" max="2000" step="1" required></label>
+        <button class="btn pri" type="submit" id="cpSave">정원 저장</button>
+      </div>
+      <p class="help" id="cpMsg" aria-live="polite" style="margin:10px 0 0"></p>
     </form>
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>명찰 제작</h3>
@@ -449,12 +460,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TYPES={premium:'프리미엄 가족회사',family:'일반 가족회사',icc:'ICC협의회',etc:'일반 산업체 · 유관기관',faculty:'교원',employee:'직원',staff:'교직원'};
-const TCOL={premium:'#9a7414',family:'#1d4ed8',icc:'#0b7a75',etc:'#5b6275',faculty:'#0f2342',employee:'#3b4a6b',staff:'#0f2342'};
-const ORD=['premium','family','icc','etc','faculty','employee','staff'];
-const isSt=t=>t==='faculty'||t==='employee'||t==='staff';
+const TYPES={premium:'프리미엄 가족회사',family:'일반 가족회사',icc:'ICC협의회',etc:'일반 산업체 · 유관기관',faculty:'교원',employee:'직원',student:'학생',staff:'교직원'};
+const TCOL={premium:'#9a7414',family:'#1d4ed8',icc:'#0b7a75',etc:'#5b6275',faculty:'#0f2342',employee:'#3b4a6b',student:'#5b3e8f',staff:'#0f2342'};
+const ORD=['premium','family','icc','etc','faculty','employee','student','staff'];
+const isSt=t=>t==='faculty'||t==='employee'||t==='student'||t==='staff';
 const isBiz=t=>t&&!isSt(t);
-const CAP={ind:120,fac:80};
 const track=t=>isSt(t)?'fac':'ind';
 const PROGRAM=[
  ['09:30','등록 · 산학협력 실적 전시 관람','QR 확인 · 명찰 수령 · 수상자 리허설'],
@@ -518,7 +528,9 @@ $('#addComp').onclick=()=>{compRow();compBox.lastElementChild?.querySelector('.c
 function sync(){
   const t=val('type');
   $('#bizBox').hidden=!isBiz(t);const S=isSt(t);$('#pf').classList.toggle('st',S);$('#w-empno').hidden=!S;$('#w-dept').hidden=S;$('#w-email').hidden=S;
-  $('#orgLabel').textContent=isSt(t)?'소속 학과 · 부서':isBiz(t)?'기업 · 기관명':'소속 기관명';
+  $('#orgLabel').textContent=t==='student'?'소속 학과':isSt(t)?'소속 학과 · 부서':isBiz(t)?'기업 · 기관명':'소속 기관명';
+  const stu=t==='student';$('#empnoLabel').textContent=stu?'학번':'교번';$('#empnoErr').textContent=stu?'학번을 입력해 주세요.':'교번을 입력해 주세요.';
+  $('#posLabel').textContent=stu?'학년':'직위';$('#position').placeholder=stu?'예: 2학년':'';
   $('#w-carno').hidden=val('car')!=='yes';$('#dietBox').hidden=val('lunch')!=='yes';
   const award=false;
   $('#bTop').style.background=t?TCOL[t]:'';$('#bType').textContent=TYPES[t]||'참여 구분';$('#bStar').hidden=!award;
@@ -535,7 +547,7 @@ function collect(){
   return{type:t,name:$('#name').value.trim(),org:$('#org').value.trim(),dept:st?'':$('#dept').value.trim(),position:$('#position').value.trim(),
   phone:$('#phone').value.trim(),email:st?'':$('#email').value.trim(),
   bizno:biz?$('#bizno').value.trim():'',industry:biz?$('#industry').value:'',interests:biz?[...f.querySelectorAll('#interests input:checked')].map(i=>i.value):[],
-  award:false,staffRole:t==='faculty'?'교원':t==='employee'?'직원':'',empno:st?$('#empno').value.trim():'',roles:[],
+  award:false,staffRole:TYPES[t]&&isSt(t)?TYPES[t]:'',empno:st?$('#empno').value.trim():'',roles:[],
   lunch:val('lunch')==='yes',diet:val('lunch')==='yes'?$('#diet').value.trim():'',car:val('car')==='yes',carno:val('car')==='yes'?$('#carno').value.trim():'',
   note:$('#note').value.trim(),
   companions:[...compBox.children].map(r=>({regNo:r.dataset.no,name:r.querySelector('.c-name').value.trim(),position:r.querySelector('.c-pos').value.trim(),phone:r.querySelector('.c-phone').value.trim(),lunch:r.querySelector('.c-lunch').value==='yes',diet:r.querySelector('.c-lunch').value==='yes'?r.querySelector('.c-diet').value.trim():''})),
@@ -574,7 +586,7 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_SEATS:'잔여석이 부족해 인원을 늘릴 수 없습니다. 산학협력단에 문의해 주세요.',PD_NOTFOUND:'접수번호와 휴대전화 번호가 일치하는 접수가 없습니다.',
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
- PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 교직원 간 구분 변경은 할 수 없습니다.'};
+ PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.'};
 ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
 function periodText(){
   ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
@@ -624,8 +636,15 @@ function resetForm(){current=null;f.reset();compBox.innerHTML='';compSync();sync
 let current=null,auth=null,isAdmin=false,seats=null;
 function gate(){const g=$('#gate'),p=phase();g.hidden=p==='open';
   g.textContent=p==='before'?`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다. 이미 접수하신 분은 '내 접수 조회'를 이용해 주세요.${isAdmin?' (관리자는 대리 등록이 가능합니다)':''}`:`사전 접수가 ${fmtLong(lastDay(CLOSE))}로 마감되었습니다.${isAdmin?' (관리자는 추가 등록이 가능합니다)':''}`;}
-async function loadSeats(){try{seats=await rpc('pd_seats');seatbar()}catch(e){}}
-function seatbar(){if(!seats)return;$('#remInd').textContent=Math.max(0,seats.capInd-seats.ind);$('#remFac').textContent=Math.max(0,seats.capFac-seats.fac)}
+async function loadSeats(){try{seats=await rpc('pd_seats');seatbar();if(isAdmin)renderAdmin()}catch(e){}}
+function seatbar(){if(!seats)return;$('#remInd').textContent=Math.max(0,seats.capInd-seats.ind);$('#remFac').textContent=Math.max(0,seats.capFac-seats.fac);
+  $('#capAll').textContent=seats.capInd+seats.capFac;$('#capIndT').textContent=seats.capInd;$('#capFacT').textContent=seats.capFac;
+  if(!$('#capForm').contains(document.activeElement)){$('#cpInd').value=seats.capInd;$('#cpFac').value=seats.capFac}}
+$('#capForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#cpMsg'),a=+$('#cpInd').value,b=+$('#cpFac').value;
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>2000||b>2000){m.textContent=ERR['PD_INVALID:caps'];return}
+  $('#cpSave').disabled=true;m.textContent='저장 중입니다…';
+  try{seats=await rpc('pd_admin_set_caps',{p_ind:a,p_fac:b});document.activeElement.blur();seatbar();renderAdmin();m.textContent=`저장했습니다. 산업체 · 기관 ${a}명, 교직원 · 학생 ${b}명 (총 ${a+b}명).`}
+  catch(err){m.textContent=errMsg(err)}finally{$('#cpSave').disabled=false}});
 
 /* lookup */
 $('#lkForm').addEventListener('input',e=>{if(e.target.matches('input[type=tel]'))e.target.value=fmtPhone(e.target.value)});
@@ -671,7 +690,8 @@ const sameTrack=t=>ORD.filter(x=>x!=='staff'&&isSt(x)===isSt(t));
 function renderAdmin(){
   const P=rows.flatMap(people),act=P.filter(p=>p.status==='active');const c=fn=>act.filter(fn).length;
   const ind=c(p=>track(p.type)==='ind'),fac=c(p=>isSt(p.type));
-  const st=[['전체 참석 인원',act.length,'정원 200명',act.length/2],['산업체 · 기관',ind,'정원 120명',ind/1.2],['교직원',fac,'정원 80명',fac/.8],['교원',c(p=>p.type==='faculty'),''],['직원',c(p=>p.type==='employee'),''],
+  const ci=seats?.capInd??0,cf=seats?.capFac??0,pct=(n,k)=>k?n/k*100:0;
+  const st=[['전체 참석 인원',act.length,`정원 ${ci+cf}명`,pct(act.length,ci+cf)],['산업체 · 기관',ind,`정원 ${ci}명`,pct(ind,ci)],['교직원 · 학생',fac,`정원 ${cf}명`,pct(fac,cf)],['교원',c(p=>p.type==='faculty'),''],['직원',c(p=>p.type==='employee'),''],['학생',c(p=>p.type==='student'),''],
    ['프리미엄 가족회사',c(p=>p.type==='premium'),''],['일반 가족회사',c(p=>p.type==='family'),''],['ICC협의회',c(p=>p.type==='icc'),''],['일반 산업체 · 기관',c(p=>p.type==='etc'),''],
    ['동반자',c(p=>!p.rep),'대표 신청 경유'],['중식 인원',c(p=>p.lunch),'식수 산정'],['차량',c(p=>p.rep&&p.car),'주차 등록'],['시상 대상',c(p=>p.award),'09:30 리허설'],
    ['대기',P.filter(p=>p.status==='waitlist').length,''],['취소',P.filter(p=>p.status==='cancelled').length,'']];
@@ -688,7 +708,7 @@ function renderAdmin(){
 $('#q').addEventListener('input',renderAdmin);$('#qf').addEventListener('change',renderAdmin);$('#qs').addEventListener('change',renderAdmin);
 $('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,patch=a==='award'?{award:el.checked,person:el.dataset.person}:{[a]:el.value};
-  if(a==='status'&&el.value==='active'){const r=rows.find(x=>x.regNo===el.dataset.reg),tr=track(r.type),cap=tr==='ind'?120:80,used=rows.filter(x=>x.status==='active'&&track(x.type)===tr&&x.regNo!==r.regNo).reduce((s,x)=>s+1+x.companions.length,0);
+  if(a==='status'&&el.value==='active'){const r=rows.find(x=>x.regNo===el.dataset.reg),tr=track(r.type),cap=tr==='ind'?seats?.capInd??120:seats?.capFac??80,used=rows.filter(x=>x.status==='active'&&track(x.type)===tr&&x.regNo!==r.regNo).reduce((s,x)=>s+1+x.companions.length,0);
     if(used+1+r.companions.length>cap&&!confirm(`정원(${cap}명)을 넘게 됩니다. 그래도 접수로 바꿀까요?`)){renderAdmin();return}}
   el.disabled=true;
   try{const r=await rpc('pd_admin_set',{p_reg:el.dataset.reg,patch});rows=rows.map(x=>x.regNo===r.regNo?r:x);$('#adminMsg').textContent=`${r.regNo} 변경했습니다.`;renderAdmin();loadSeats()}
@@ -696,7 +716,7 @@ $('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-a
 async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
 $('#reload').onclick=refreshAdmin;
 function csv(){
-  const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','관심분야','시상대상','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
+  const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번/학번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','관심분야','시상대상','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const t=x=>x?new Date(x).toLocaleString('ko-KR'):'';
   const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.interests||[]).join('/'):'',p.award?'Y':'',p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
