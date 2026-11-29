@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTNERS DAY 2027 사전 접수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<style>
+/* VOICE: formal invitation from a college to its partners; warm, exact, ceremonial but plain.
+   IDEA: an event pass: the lanyard badge you fill in yourself, then a ticket with QR at the end.
+   PICTURE: a live name badge on a deep navy field, writing itself as the form is typed.
+   COLOUR and TYPE: warm ivory paper, espresso ink, champagne gold rules, bronze actions; Noto Serif KR headings + IBM Plex Sans KR body + Space Grotesk numerals.
+   LAYOUT: seat bar, ivory hero (facts + badge), keynote strip, then form beside a sticky programme / venue rail. */
+:root{color-scheme:light;
+--bg:#fffdf8;--card:#fffdf9;--ink:#2b2118;--mute:#6e6254;
+--navy:#3a2a1c;--navy2:#3a2a1c;--royal:#8c5a17;--royal-ink:#7a4d12;--royal-soft:#f6ecd9;
+--gold:#c09440;--gold-ink:#7f5f10;--goldbg:#fbf3e1;
+--pale:#f7f1e6;--line:#e9dfcd;--coral:#c2412b;--ok:#0f7a4a;
+--shadow:0 1px 2px rgba(58,42,28,.04),0 8px 24px -12px rgba(58,42,28,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--pale);color:var(--ink);font:17px/1.7 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(36px,5vw,72px) max(5vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+/* seat bar */
+.seatbar{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);color:var(--mute);font-size:14px;padding:10px max(5vw,18px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.seatbar .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.seatbar b{color:var(--ink)}.seatbar .g{color:var(--royal);font-weight:700;background:var(--royal-soft);border-radius:99px;padding:2px 12px}
+/* hero */
+h1,h2,.sub,.keynote h2,legend{font-family:"Noto Serif KR","IBM Plex Sans KR",serif}
+.hero{background:var(--bg);color:var(--ink);position:relative;overflow:hidden;border-top:6px double var(--gold);border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 90% at 100% 0,rgba(140,90,23,.07),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.tag{display:inline-block;background:var(--royal-soft);color:var(--royal);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:600;margin-bottom:20px}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.12;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+h1 .gold{color:var(--royal)}
+.sub{font-size:clamp(20px,2.2vw,26px);font-weight:600;margin:0 0 14px;color:var(--ink)}
+.desc{color:var(--mute);margin:0 0 28px;max-width:640px;font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:0;padding:22px 0 0;border-top:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.02em}.facts dd{margin:2px 0 0;font-weight:600}
+.facts small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:12px;background:var(--royal);color:#fff;font-weight:700;text-decoration:none;margin-top:28px;box-shadow:0 8px 20px -8px rgba(140,90,23,.55)}
+.cta:hover{background:#74490f}
+/* badge preview (small, desktop only) */
+.lanyard{display:grid;justify-items:center;position:relative;isolation:isolate}
+/* two interlocking rings = college + partner */
+.halo{position:absolute;z-index:-1;width:150%;max-width:460px;top:50%;left:50%;transform:translate(-50%,-56%);color:var(--gold);opacity:.55;pointer-events:none}
+.desc b{color:var(--ink);font-weight:600}
+.badge{width:min(280px,100%);background:#fff;color:var(--navy);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.badge .top{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;background:var(--navy);font-weight:700}
+.badge .top i{font-style:normal;font-family:"Space Grotesk",sans-serif;font-size:11px;color:#f0dc9c}
+.badge .body{padding:18px 16px 14px;text-align:center;min-height:130px}
+.b-star{display:inline-block;font-size:12px;font-weight:700;background:var(--goldbg);color:var(--gold-ink);border:1px solid var(--gold);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.b-name{font-size:28px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.b-org{color:var(--mute);font-size:14px;overflow-wrap:anywhere;margin-top:4px}
+.badge .foot{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:9px 16px;font-size:12px;color:var(--mute)}
+.badge .foot b{color:var(--navy)}
+.b-hint{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+/* keynote */
+.keynote{background:linear-gradient(90deg,var(--goldbg),var(--pale));border-bottom:1px solid var(--line)}
+.keynote .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.kn-time{font-weight:700;color:var(--gold-ink);font-size:15px;white-space:nowrap}
+.keynote h2{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.3}
+.keynote p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.keynote .k-mark{width:56px;height:56px;border-radius:14px;background:var(--navy);display:grid;place-items:center}
+/* main */
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h2{font-size:30px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:19px;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 24px}
+form{display:grid;gap:26px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:26px 26px 28px;margin:0;display:grid;gap:20px;background:var(--card);box-shadow:var(--shadow)}
+legend{float:left;width:100%;font-weight:700;padding:0 0 14px;margin:0 0 -4px;font-size:19px;border-bottom:1px solid var(--line)}
+legend+*{clear:both}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+label.f,div.f{display:grid;gap:8px;font-weight:600;font-size:16px}
+.req::after{content:" *";color:var(--coral)}
+input[type=text],input[type=tel],input[type=email],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #ddcfb6;border-radius:10px;padding:12px 14px;min-height:50px;transition:border-color .15s}
+input:hover,select:hover,textarea:hover{border-color:#c4ae88}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--royal) 45%,transparent);outline-offset:2px;border-color:var(--royal)}
+.help{font-size:13px;color:var(--mute);font-weight:400}
+.err{font-size:13px;color:var(--coral);display:none;margin:0}
+.bad>.err,.bad .err{display:block}.bad>input,.bad>select{border-color:var(--coral)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid #ddcfb6;border-radius:10px;cursor:pointer;background:#fff;font-size:16px;font-weight:500;transition:background .15s,border-color .15s}
+.opt span:hover{border-color:var(--royal);background:var(--royal-soft)}
+.opt input:checked+span{background:var(--royal);border-color:var(--royal);color:#fff;font-weight:600}
+.st #w-org{order:1}.st #w-empno{order:2}.st #w-name{order:3}.st #w-position{order:4}.st #w-phone{order:5}
+.grp{font-size:13px;color:var(--mute);font-weight:600;margin:2px 0 -6px}
+.types .opt span{min-height:50px;font-weight:600}
+.check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:15px}
+.check input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--royal)}
+.callout{border:1px solid var(--gold);background:var(--goldbg);border-radius:10px;padding:10px 14px;font-size:14px}
+details.terms{font-size:14px;color:var(--mute);margin:4px 0 0 32px}
+details.terms summary{cursor:pointer;color:var(--royal-ink)}
+details.terms table{border-collapse:collapse;margin-top:8px;width:100%}
+details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.all{border-bottom:1px solid var(--line);padding-bottom:12px;font-weight:700}
+.submit{min-height:58px;border:0;border-radius:12px;background:var(--royal);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -10px rgba(140,90,23,.6)}
+.submit:hover{background:#74490f}
+.submit:disabled{opacity:.6;cursor:wait}
+.status{font-size:15px;color:var(--mute);text-align:center;margin:0}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #ddcfb6;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--royal);color:var(--royal)}
+.btn.pri{background:var(--royal);border-color:var(--royal);color:#fff}
+.btn.pri:hover{background:#74490f;color:#fff}
+/* how-to */
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 26px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:15px;color:var(--mute)}
+.how div.on{border-color:var(--royal);box-shadow:0 0 0 1px var(--royal);background:#fffaf0}
+.how b{display:block;font-size:17px;margin-bottom:4px;color:var(--ink)}
+.how ul{margin:8px 0 0;padding-left:18px}
+.gate{background:var(--royal-soft);color:var(--navy);border-left:4px solid var(--royal);border-radius:10px;padding:14px 18px;font-weight:600;margin:0 0 20px}
+/* companions */
+.comp{display:grid;gap:10px}
+.crow{border:1px dashed var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;background:var(--pale)}
+.crow .cn{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.crow label{display:grid;gap:4px;font-size:13px}
+.crow .x{min-height:40px;padding:0 12px}
+/* ticket */
+.ticket{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow)}
+.ticket .th{background:var(--navy);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold);gap:10px;font-size:18px;font-weight:700}
+.ticket .th small{display:block;color:#e8d3a6;font-size:12px;font-weight:600}
+.ticket .tb{padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.qr{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line);width:136px;text-align:center}
+.qr svg{display:block;width:120px;height:120px}
+.qr div{font-size:12px;color:var(--navy);font-weight:700;margin-top:4px}
+.pill{display:inline-block;padding:3px 10px;border-radius:8px;background:var(--pale);font-size:13px;font-weight:600;margin:6px 6px 0 0}
+.ticket dl{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;margin:0;padding:0 20px 16px;font-size:14px}
+.ticket dt{color:var(--mute)}.ticket dd{margin:0;overflow-wrap:anywhere}
+.ticket .tf{padding:14px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+/* rail */
+.rail{display:grid;gap:20px}
+@media(min-width:901px){.rail{position:sticky;top:64px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:4.2em 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.sched li:first-child{border-top:0}
+.sched time{font-weight:700;color:var(--royal-ink);font-size:17px;white-space:nowrap}
+.sched b{display:block;font-weight:600;line-height:1.4}
+.sched small{color:var(--mute);font-size:13px}
+.sched .key b{color:var(--royal)}
+.panel p{margin:0 0 8px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+/* admin */
+.admin{background:#fff;border-top:1px solid var(--line)}
+.admin .panel{box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .v{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.1}
+.stat .l{font-size:13px;color:var(--mute)}
+.meter{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--royal)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tools input{max-width:280px}
+table.list{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.list th{font-size:13px;color:var(--mute);white-space:nowrap}
+table.list tr.sub td{background:var(--pale)}
+.ctl select{min-height:34px;padding:4px 6px;font-size:13px;width:auto;margin:0 4px 4px 0}
+.lookup{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:0 0 26px}
+.lookup summary{cursor:pointer;font-weight:700;color:var(--royal)}
+.lookup form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:12px}
+.lookup label{display:grid;gap:4px;font-size:14px;flex:1 1 180px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:24px 16px 40px}
+@media(max-width:900px){.hero .wrap,.main .wrap{grid-template-columns:minmax(0,1fr)}.lanyard{display:none}.keynote .wrap{grid-template-columns:minmax(0,1fr)}.keynote .k-mark{display:none}}
+@media(max-width:600px){body{font-size:16px}.band{padding:28px 16px}.row,.facts,.how{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}
+.seatbar{font-size:13px;padding:8px 16px}.seatbar .wrap{gap:4px 14px}.seatbar #dday{display:none}
+.desc{font-size:16px}.facts{gap:14px}.cta{width:100%}
+fieldset{padding:18px 16px 20px;border-radius:14px}.how div{padding:14px 16px}.how{gap:10px}
+.opt span{padding:0 14px;font-size:15px}.types .opt{flex:1 1 calc(50% - 8px)}.types .opt span{justify-content:center;text-align:center}
+.submit{position:sticky;bottom:12px;z-index:4}
+.lookup form{flex-direction:column;align-items:stretch}
+.crow{grid-template-columns:minmax(0,1fr)}.ticket .tb{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="seatbar"><div class="wrap">
+  <span class="g">선착순 200명</span>
+  <span>산업체 · 기관 잔여 <b class="num" id="remInd">—</b> / 120</span>
+  <span>교직원 잔여 <b class="num" id="remFac">—</b> / 80</span>
+  <span id="dday"></span>
+</div></div>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <span class="tag">명지전문대학 산학협력단 · 전문대학 혁신지원사업 · 앵커사업 성과 확산</span>
+      <h1>MJC 산학협력 <span class="gold num">PARTNERS DAY 2027</span></h1>
+      <p class="sub">함께 만든 성과를 나누고, 다음 협력을 엽니다</p>
+      <p class="desc">한 해 동안 가족회사 · ICC협의회 · 교직원과 함께 쌓아 온 혁신지원사업과 앵커사업의 성과를 한자리에서 나눕니다. 소중한 파트너 여러분을 <b>PARTNERS DAY 2027 성과공유회</b>에 정중히 초대합니다.</p>
+      <dl class="facts">
+        <div><dt>일시</dt><dd><span class="num">2027. 1. 28.</span> (목) <span class="num">10:00 ~ 14:30</span><small>09:30 등록 시작</small></dd></div>
+        <div><dt>장소</dt><dd>호텔 나루 서울 엠갤러리<small>2층 나루 볼룸</small></dd></div>
+        <div><dt>초청 대상</dt><dd>가족회사 · ICC협의회 · 산업체 · 교직원<small>중식 · 기념품 제공, 경품 추첨</small></dd></div>
+        <div><dt>사전 접수 기간</dt><dd><span class="num">2026. 12. 20.</span> (일) ~ <span class="num">2027. 1. 20.</span> (수)<small>정원 도달 시 대기 접수</small></dd></div>
+      </dl>
+      <a class="cta" href="#apply">참석 신청하기</a>
+    </div>
+    <div class="lanyard" aria-label="참가 명찰 미리보기">
+      <svg class="halo" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="200" cy="200" r="190" stroke-width=".8" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="160" stroke-width=".8"/><circle cx="150" cy="200" r="110" stroke-width="1.4"/><circle cx="250" cy="200" r="110" stroke-width="1.4"/></g><g fill="currentColor"><circle cx="200" cy="10" r="3"/><circle cx="200" cy="390" r="3"/><circle cx="10" cy="200" r="3"/><circle cx="390" cy="200" r="3"/></g></svg>
+      <div class="badge">
+        <div class="top" id="bTop"><span id="bType">참여 구분</span><i>PARTNERS DAY 2027</i></div>
+        <div class="body">
+          <span class="b-star" id="bStar" hidden>★ 시상 대상</span>
+          <div class="b-name" id="bName">홍길동</div>
+          <div class="b-org" id="bOrg">소속 기관 · 직위</div>
+        </div>
+        <div class="foot"><span>2027.1.28 · 호텔 나루 서울</span><span>접수번호 <b class="num" id="bNo">—</b></span></div>
+      </div>
+      <p class="b-hint">입력하신 내용이 행사 당일 명찰에 이렇게 인쇄됩니다.</p>
+    </div>
+  </div>
+</header>
+
+<main class="main band" id="apply">
+  <div class="wrap">
+    <section>
+      <h2>참가 신청서</h2>
+      <p class="lead">명찰 제작, 좌석 배정, 중식 준비에 쓰입니다. <span class="req"></span> 표시는 필수 항목입니다.</p>
+      <div class="how">
+        <div class="on" id="how1"><b>① 개인별 신청 (권장)</b>참석자 한 분이 본인 정보로 신청합니다.<ul><li>접수번호 · 명찰 · QR 접수증이 본인에게 발급됩니다.</li><li>수정과 취소도 본인이 직접 합니다.</li></ul></div>
+        <div id="how2"><b>② 대표 신청 + 동반자 추가</b>같은 기관에서 함께 오시는 분을 대표자가 최대 3명까지 추가합니다.<ul><li>동반자도 각자 접수번호와 명찰이 발급됩니다.</li><li>동반자 변경 · 취소는 대표자가 합니다.</li></ul></div>
+      </div>
+      <p class="gate" id="gate" hidden></p>
+      <details class="lookup" id="lookupBox"><summary>이미 신청하셨나요? 내 접수 조회 · 수정 · 취소</summary>
+        <form id="lkForm" novalidate>
+          <label>접수번호<input type="text" id="lkNo" placeholder="MJC27-0001" maxlength="20" autocomplete="off"></label>
+          <label>신청 시 입력한 휴대전화<input type="tel" id="lkPhone" inputmode="numeric" placeholder="010-0000-0000" maxlength="13"></label>
+          <button class="btn pri" type="submit">조회</button>
+        </form>
+        <p class="help" id="lkMsg" aria-live="polite" style="margin:8px 0 0"></p>
+      </details>
+      <div id="mine" hidden></div>
+      <form id="f" novalidate>
+        <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+        <fieldset>
+          <legend class="req">참여 구분</legend>
+          <p class="grp">산업체 · 유관기관</p>
+          <div class="opts types">
+            <label class="opt"><input type="radio" name="type" value="premium"><span>프리미엄 가족회사</span></label>
+            <label class="opt"><input type="radio" name="type" value="family"><span>일반 가족회사</span></label>
+            <label class="opt"><input type="radio" name="type" value="icc"><span>ICC협의회 회원사</span></label>
+            <label class="opt"><input type="radio" name="type" value="etc"><span>일반 산업체 · 유관기관</span></label>
+          </div>
+          <p class="grp">대학</p>
+          <div class="opts types">
+            <label class="opt"><input type="radio" name="type" value="faculty"><span>교원</span></label>
+            <label class="opt"><input type="radio" name="type" value="employee"><span>직원</span></label>
+          </div>
+          <p class="err" id="e-type">참여 구분을 선택해 주세요.</p>
+          <p class="help" style="margin:0">프리미엄 가족회사 지정 여부가 확실하지 않으면 '일반 가족회사'를 선택해 주세요. 산학협력단이 확인한 뒤 조정합니다.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>신청자 정보 <span class="help" id="repHint"></span></legend>
+          <div class="row" id="pf">
+            <label class="f" id="w-name"><span class="req">성명</span><input type="text" id="name" autocomplete="name" maxlength="30"><span class="err">성명을 입력해 주세요.</span></label>
+            <label class="f" id="w-org"><span class="req" id="orgLabel">소속 기관명</span><input type="text" id="org" maxlength="60"><span class="err">소속을 입력해 주세요.</span></label>
+            <label class="f" id="w-empno" hidden><span class="req">교번</span><input type="text" id="empno" inputmode="numeric" maxlength="20"><span class="err">교번을 입력해 주세요.</span></label>
+            <label class="f" id="w-dept"><span>부서</span><input type="text" id="dept" maxlength="40"></label>
+            <label class="f" id="w-position"><span class="req">직위</span><input type="text" id="position" maxlength="30"><span class="err">직위를 입력해 주세요.</span></label>
+            <label class="f" id="w-phone"><span class="req">휴대전화</span><input type="tel" id="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"><span class="err">휴대전화 번호를 확인해 주세요.</span><span class="help">접수 조회 · 수정 · 취소 때 본인 확인에 쓰입니다</span></label>
+            <label class="f" id="w-email"><span class="req">이메일</span><input type="email" id="email" autocomplete="email" maxlength="80"><span class="err">이메일 형식을 확인해 주세요.</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="bizBox" hidden>
+          <legend>기업 정보 · 관심 분야</legend>
+          <div class="row">
+            <label class="f" id="w-bizno"><span>사업자등록번호</span><input type="text" id="bizno" inputmode="numeric" placeholder="000-00-00000" maxlength="12"><span class="err">10자리 숫자로 입력해 주세요.</span><span class="help">가족회사 여부 확인용</span></label>
+            <label class="f"><span>업종</span>
+              <select id="industry"><option value="">선택</option><option>제조</option><option>ICT · 소프트웨어</option><option>전기 · 전자</option><option>건설 · 건축</option><option>디자인 · 콘텐츠</option><option>바이오 · 의료</option><option>유통 · 서비스</option><option>보건 · 복지</option><option>공공 · 유관기관</option><option>기타</option></select></label>
+          </div>
+          <div class="f"><span>관심 산학협력 분야 <span class="help">(복수 선택)</span></span>
+            <div class="opts" id="interests">
+              <label class="opt"><input type="checkbox" value="캡스톤디자인 연계"><span>캡스톤디자인 연계</span></label>
+              <label class="opt"><input type="checkbox" value="AION · AI/SW 디지털 전환"><span>AION · AI/SW 디지털 전환</span></label>
+              <label class="opt"><input type="checkbox" value="산학공동기술개발과제"><span>산학공동기술개발과제</span></label>
+              <label class="opt"><input type="checkbox" value="현장실습 · 우수인재 채용"><span>현장실습 · 우수인재 채용</span></label>
+              <label class="opt"><input type="checkbox" value="기술지도 · 자문"><span>기술지도 · 자문</span></label>
+              <label class="opt"><input type="checkbox" value="재직자 교육"><span>재직자 교육</span></label>
+              <label class="opt"><input type="checkbox" value="ICC협의회 가입 · 분과 교류"><span>ICC협의회 가입 · 분과 교류</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>참석 계획</legend>
+          <div class="row">
+            <div class="f"><span class="req">중식 참여</span>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="lunch" value="yes" checked><span>참여</span></label>
+                <label class="opt"><input type="radio" name="lunch" value="no"><span>불참</span></label>
+              </div>
+              <span class="help">13:00 중식 후 경품 추첨 · 폐회가 이어집니다.</span>
+            </div>
+            <label class="f" id="dietBox"><span>식이 제한 · 알레르기</span><input type="text" id="diet" maxlength="80" placeholder="예: 갑각류 알레르기, 채식"></label>
+          </div>
+          <div class="row">
+            <div class="f"><span>차량 이용</span>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="car" value="no" checked><span>대중교통</span></label>
+                <label class="opt"><input type="radio" name="car" value="yes"><span>자가 차량 · 주차 지원</span></label>
+              </div>
+            </div>
+            <label class="f" id="w-carno" hidden><span class="req">차량번호</span><input type="text" id="carno" maxlength="12" placeholder="예: 12가 3456"><span class="err">차량번호를 입력해 주세요.</span></label>
+          </div>
+          <label class="f"><span>문의 · 요청사항</span><textarea id="note" maxlength="300"></textarea></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>동반자 추가 <span class="help">(선택 · 같은 기관 최대 3명)</span></legend>
+          <p class="help" style="margin:0">함께 오시는 분이 직접 신청하기 어려울 때만 추가해 주세요. 동반자도 각자 접수번호 · 명찰 · 좌석이 배정됩니다. 동반자 휴대전화는 중복 접수 확인과 당일 연락에만 쓰입니다.</p>
+          <div class="comp" id="comp"></div>
+          <div><button class="btn" type="button" id="addComp">+ 동반자 추가 (<span id="compN">0</span>/3)</button></div>
+          <div id="w-agreeComp" hidden>
+            <label class="check"><input type="checkbox" id="agreeComp"><span class="req">동반자 본인에게 개인정보 제공과 아래 동의 내용을 안내하고 동의를 받았습니다.</span></label>
+            <p class="err">동반자 동의 확인이 필요합니다.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>동의</legend>
+          <label class="check all"><input type="checkbox" id="agreeAll"><span>아래 내용에 모두 동의합니다.</span></label>
+          <div id="w-agree1">
+            <label class="check"><input type="checkbox" class="ag" id="agreePrivacy"><span class="req">[필수] 행사 운영, 호텔 식수 산정, 혁신지원 · 앵커사업비 집행 증빙을 위한 개인정보 수집 · 이용에 동의합니다.</span></label>
+            <details class="terms"><summary>내용 보기</summary>
+              <table><tr><td>수집 항목</td><td>성명, 소속 기관 · 학과, 부서, 직위, 휴대전화, 이메일, 사업자등록번호, 차량번호, 식이 제한 정보 (동반자 포함)</td></tr>
+              <tr><td>이용 목적</td><td>사전 접수 확인, QR 접수증 발급, 접수 조회 시 본인 확인, 명찰 · 좌석 · 식사 준비, 주차 등록, 사업비 집행 증빙(참석자 명단)</td></tr>
+              <tr><td>보유 기간</td><td>사업비 정산 · 감사 증빙 보존 기한에 따라 사업 종료 후 5년 보관 후 파기</td></tr></table>
+              <p>동의를 거부할 수 있으나, 거부하면 사전 접수가 불가합니다.</p>
+            </details>
+            <p class="err">개인정보 수집 · 이용 동의가 필요합니다.</p>
+          </div>
+          <div id="w-agree2">
+            <label class="check"><input type="checkbox" class="ag" id="agreePhoto"><span class="req">[필수] 행사 사진 · 영상 촬영 및 대학 홍보 · 성과 보고 활용에 동의합니다.</span></label>
+            <p class="err">촬영 동의가 필요합니다. 어려우시면 요청사항에 적어 주세요.</p>
+          </div>
+          <div id="w-agree3">
+            <label class="check"><input type="checkbox" class="ag" id="agreePrize"><span class="req">[필수] 접수번호가 경품 추첨 번호로 쓰이며, 현장 참석자만 추첨 대상이라는 안내를 확인했습니다. (5만 원 초과 경품은 제세공과금이 발생할 수 있습니다)</span></label>
+            <p class="err">경품 추첨 안내 확인이 필요합니다.</p>
+          </div>
+          <label class="check"><input type="checkbox" class="ag" id="agreeMkt"><span>[선택] 산학협력단 소식, ICC협의회 및 산학공동과제 안내 수신에 동의합니다.</span></label>
+        </fieldset>
+
+        <button class="submit" type="submit" id="submitBtn">사전 접수 완료 · QR 접수증 받기</button>
+        <p class="status" id="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <aside class="rail">
+      <div class="panel">
+        <h3>프로그램 (안)</h3>
+        <ol class="sched" id="sched"></ol>
+        <p class="note">세부 시간과 연사는 확정 후 안내드립니다. 우수교원 · 우수 산업체는 대학 산학협력 실적을 바탕으로 선정하며, 수상자께는 개별 연락드립니다.</p>
+      </div>
+      <div class="panel">
+        <h3>오시는 길 · 주차 · 중식</h3>
+        <p><b>호텔 나루 서울 엠갤러리 2층 나루 볼룸</b><br>서울 마포구 마포대로 8</p>
+        <p>지하철 5호선 <b>마포역 4번 출구</b> 도보 약 3분</p>
+        <p>차량번호를 사전 등록하신 분께 행사 시간 내 주차를 지원합니다. 주차 공간이 한정되어 있으니 가급적 대중교통을 이용해 주세요.</p>
+        <p>사전 신청자 전원에게 호텔 중식과 기념품을 드리며, 폐회 때 접수번호로 경품을 추첨합니다.</p>
+      </div>
+      <div class="panel">
+        <h3>문의</h3>
+        <p style="margin:0">명지전문대학 산학협력단 · 혁신지원사업단 · 앵커사업단<br><span class="help">서울 서대문구 가좌로 134 · 담당자 연락처는 추후 안내</span></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<section class="admin band" id="admin" hidden>
+  <div class="wrap">
+    <h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2>
+    <form id="adminLogin" class="tools" style="margin-top:14px">
+      <input type="email" id="lgEmail" placeholder="관리자 이메일" autocomplete="username" aria-label="관리자 이메일">
+      <input type="password" id="lgPw" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호" style="max-width:220px">
+      <button class="btn pri" type="submit">관리자 로그인</button>
+      <span class="help" id="loginMsg" aria-live="polite"></span>
+    </form>
+    <div id="adminBody" hidden>
+    <p class="help" id="adminWho"></p>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <input type="text" id="q" placeholder="이름 · 소속 · 접수번호 검색" aria-label="검색">
+      <select id="qs" aria-label="상태 필터"><option value="">전체 상태</option><option value="active">접수</option><option value="waitlist">대기</option><option value="cancelled">취소</option></select>
+      <select id="qf" aria-label="구분 필터"><option value="">전체 구분</option><option value="premium">프리미엄 가족회사</option><option value="family">일반 가족회사</option><option value="icc">ICC협의회</option><option value="etc">일반 산업체 · 유관기관</option><option value="faculty">교원</option><option value="employee">직원</option></select>
+      <button class="btn pri" id="dl" type="button">CSV 내려받기</button>
+      <button class="btn" id="cp" type="button">CSV 복사</button>
+      <button class="btn" id="reload" type="button">새로고침</button>
+      <button class="btn" id="logout" type="button">로그아웃</button>
+      <span class="help" id="adminMsg"></span>
+    </div>
+    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>명찰 제작</h3>
+      <p class="help" style="margin:0 0 12px">대표 신청자와 동반자를 한 사람씩 명찰로 만듭니다. 취소자와 대기자는 빼고, 구분 순서 · 이름 가나다순으로 A4 한 장에 8매(가로형 90×60mm)씩 배치하며 접수번호 QR을 넣습니다. 위의 검색 · 필터를 따르므로 추가 접수자만 따로 뽑을 수 있습니다. 내려받은 파일을 브라우저로 열고 '인쇄'를 누르세요.</p>
+      <div class="tools">
+        <button class="btn pri" id="bdl" type="button">명찰 인쇄 파일 내려받기</button>
+        <button class="btn" id="bcp" type="button">명찰 데이터 복사 (업체 의뢰용)</button>
+        <span class="help" id="bmsg"></span>
+      </div>
+      <div class="bprev" id="bprev"></div>
+    </div>
+    <div class="scroll">
+      <table class="list stack" id="tbl"><thead><tr><th>접수번호</th><th>구분</th><th>성명</th><th>소속 · 직위</th><th>연락처</th><th>중식</th><th>차량</th><th>시상</th><th>상태</th><th>관리</th></tr></thead><tbody></tbody></table>
+    </div>
+    </div>
+  </div>
+</section>
+
+<footer>MJC 산학협력 PARTNERS DAY 2027 : 성과공유회 · 명지전문대학 산학협력단</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES={premium:'프리미엄 가족회사',family:'일반 가족회사',icc:'ICC협의회',etc:'일반 산업체 · 유관기관',faculty:'교원',employee:'직원',staff:'교직원'};
+const TCOL={premium:'#9a7414',family:'#1d4ed8',icc:'#0b7a75',etc:'#5b6275',faculty:'#0f2342',employee:'#3b4a6b',staff:'#0f2342'};
+const ORD=['premium','family','icc','etc','faculty','employee','staff'];
+const isSt=t=>t==='faculty'||t==='employee'||t==='staff';
+const isBiz=t=>t&&!isSt(t);
+const CAP={ind:120,fac:80};
+const track=t=>isSt(t)?'fac':'ind';
+const PROGRAM=[
+ ['09:30','등록 · 산학협력 실적 전시 관람','QR 확인 · 명찰 수령 · 수상자 리허설'],
+ ['10:00','개회 · 인사말',''],
+ ['10:10','총장 특강 「터널형 인간」','권두승 총장','key'],
+ ['10:50','혁신지원사업 · 앵커사업 성과 공유','2026 산학협력 실적 보고'],
+ ['11:10','산업체 특강','2~3건 · AI · 디지털 전환, 산학협력 사례'],
+ ['12:00','학생 경진대회 우수작품 발표','캡스톤디자인 · AION 경진대회 2건'],
+ ['12:20','우수교원 · 우수 산업체 시상 · 기념 촬영','','key'],
+ ['13:00','중식 · 네트워킹','호텔 연회 중식'],
+ ['14:00','경품 추첨 · 폐회','현장 참석자 대상','key']];
+$('#sched').innerHTML=PROGRAM.map(p=>`<li class="${p[3]||''}"><time class="num">${p[0]}</time><div><b>${p[1]}</b>${p[2]?`<small>${p[2]}</small>`:''}</div></li>`).join('');
+
+const ev=new Date('2027-01-28T10:00:00+09:00');
+const dd=Math.ceil((ev-new Date())/864e5);
+$('#dday').textContent=dd>0?`행사까지 D-${dd}`:dd===0?'오늘 행사':'행사 종료';
+const OPEN=new Date('2026-12-20T00:00:00+09:00'),CLOSE=new Date('2027-01-21T00:00:00+09:00');
+const phase=()=>{const n=new Date();return n<OPEN?'before':n>=CLOSE?'after':'open'};
+
+const qrSvg=(text,px)=>{try{if(typeof qrcode!=='function')return'';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:2,margin:0,scalable:true}).replace('<svg ',`<svg style="width:${px};height:${px};display:block" `)}catch(e){return''}};
+
+const f=$('#f');
+const val=n=>(f.querySelector(`input[name=${n}]:checked`)||{}).value||'';
+const fmtPhone=s=>{s=s.replace(/\D/g,'').slice(0,11);return s.length<4?s:s.length<8?s.slice(0,3)+'-'+s.slice(3):s.slice(0,3)+'-'+s.slice(3,s.length-4)+'-'+s.slice(-4)};
+const fmtBiz=s=>{s=s.replace(/\D/g,'').slice(0,10);return s.length<4?s:s.length<6?s.slice(0,3)+'-'+s.slice(3):s.slice(0,3)+'-'+s.slice(3,5)+'-'+s.slice(5)};
+f.addEventListener('input',e=>{if(e.target.matches('input[type=tel]'))e.target.value=fmtPhone(e.target.value);if(e.target.id==='bizno')e.target.value=fmtBiz(e.target.value)});
+
+/* companions */
+const compBox=$('#comp');
+function compRow(c={}){
+  if(compBox.children.length>=3)return;
+  const d=document.createElement('div');d.className='crow';d.dataset.no=c.regNo||'';
+  d.innerHTML=`<div class="cn"><span>동반자</span><button class="btn x" type="button">삭제</button></div>
+  <label><span class="req">성명</span><input type="text" class="c-name" maxlength="30"></label>
+  <label><span class="req">직위 · 부서</span><input type="text" class="c-pos" maxlength="40"></label>
+  <label><span>휴대전화 (선택)</span><input type="tel" class="c-phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
+  <label><span>중식</span><select class="c-lunch"><option value="yes">참여</option><option value="no">불참</option></select></label>
+  <label style="grid-column:1/-1"><span>식이 제한 · 알레르기</span><input type="text" class="c-diet" maxlength="60"></label>
+  <p class="err" style="grid-column:1/-1">동반자 성명과 직위를 입력하고, 휴대전화는 형식을 확인해 주세요.</p>`;
+  d.querySelector('.c-name').value=c.name||'';d.querySelector('.c-pos').value=c.position||'';d.querySelector('.c-phone').value=c.phone||'';
+  d.querySelector('.c-lunch').value=c.lunch===false?'no':'yes';d.querySelector('.c-diet').value=c.diet||'';
+  d.querySelector('.x').onclick=()=>{d.remove();compSync()};
+  compBox.appendChild(d);compSync();
+}
+function compSync(){
+  const n=compBox.children.length;$('#compN').textContent=n;$('#addComp').disabled=n>=3;
+  [...compBox.children].forEach((r,i)=>r.querySelector('.cn span').textContent=`동반자 ${i+1}`);
+  $('#w-agreeComp').hidden=!n;$('#how1').classList.toggle('on',!n);$('#how2').classList.toggle('on',!!n);
+  $('#repHint').textContent=n?'(대표 신청자)':'';
+}
+$('#addComp').onclick=()=>{compRow();compBox.lastElementChild?.querySelector('.c-name').focus()};
+
+function sync(){
+  const t=val('type');
+  $('#bizBox').hidden=!isBiz(t);const S=isSt(t);$('#pf').classList.toggle('st',S);$('#w-empno').hidden=!S;$('#w-dept').hidden=S;$('#w-email').hidden=S;
+  $('#orgLabel').textContent=isSt(t)?'소속 학과 · 부서':isBiz(t)?'기업 · 기관명':'소속 기관명';
+  $('#w-carno').hidden=val('car')!=='yes';$('#dietBox').hidden=val('lunch')!=='yes';
+  const award=false;
+  $('#bTop').style.background=t?TCOL[t]:'';$('#bType').textContent=TYPES[t]||'참여 구분';$('#bStar').hidden=!award;
+  $('#bName').textContent=$('#name').value.trim()||'홍길동';
+  const o=[isSt(t)?'명지전문대학 '+$('#org').value.trim():$('#org').value.trim(),$('#position').value.trim()].filter(Boolean).join(' · ');
+  $('#bOrg').textContent=o.trim()||'소속 기관 · 직위';
+  const ags=[...f.querySelectorAll('.ag')];$('#agreeAll').checked=ags.every(a=>a.checked);
+}
+f.addEventListener('input',sync);f.addEventListener('change',sync);
+$('#agreeAll').addEventListener('change',e=>{f.querySelectorAll('.ag').forEach(a=>a.checked=e.target.checked);sync()});
+
+function collect(){
+  const t=val('type'),biz=isBiz(t),st=isSt(t);
+  return{type:t,name:$('#name').value.trim(),org:$('#org').value.trim(),dept:st?'':$('#dept').value.trim(),position:$('#position').value.trim(),
+  phone:$('#phone').value.trim(),email:st?'':$('#email').value.trim(),
+  bizno:biz?$('#bizno').value.trim():'',industry:biz?$('#industry').value:'',interests:biz?[...f.querySelectorAll('#interests input:checked')].map(i=>i.value):[],
+  award:false,staffRole:t==='faculty'?'교원':t==='employee'?'직원':'',empno:st?$('#empno').value.trim():'',roles:[],
+  lunch:val('lunch')==='yes',diet:val('lunch')==='yes'?$('#diet').value.trim():'',car:val('car')==='yes',carno:val('car')==='yes'?$('#carno').value.trim():'',
+  note:$('#note').value.trim(),
+  companions:[...compBox.children].map(r=>({regNo:r.dataset.no,name:r.querySelector('.c-name').value.trim(),position:r.querySelector('.c-pos').value.trim(),phone:r.querySelector('.c-phone').value.trim(),lunch:r.querySelector('.c-lunch').value==='yes',diet:r.querySelector('.c-lunch').value==='yes'?r.querySelector('.c-diet').value.trim():''})),
+  agreeComp:$('#agreeComp').checked,agreePrivacy:$('#agreePrivacy').checked,agreePhoto:$('#agreePhoto').checked,agreePrize:$('#agreePrize').checked,agreeMkt:$('#agreeMkt').checked};
+}
+function fill(r){
+  const setR=(n,v)=>{const i=f.querySelector(`input[name=${n}][value="${CSS.escape(String(v))}"]`);if(i)i.checked=true};
+  setR('type',r.type);['name','org','empno','dept','position','phone','email','bizno','diet','carno','note'].forEach(k=>$('#'+k).value=r[k]||'');
+  $('#industry').value=r.industry||'';f.querySelectorAll('#interests input').forEach(i=>i.checked=(r.interests||[]).includes(i.value));
+  setR('lunch',r.lunch?'yes':'no');setR('car',r.car?'yes':'no');
+  compBox.innerHTML='';(r.companions||[]).forEach(compRow);compSync();
+  ['agreeComp','agreePrivacy','agreePhoto','agreePrize','agreeMkt'].forEach(k=>$('#'+k).checked=!!r[k]);sync();
+}
+const PH=/^01\d-\d{3,4}-\d{4}$/;
+function validate(r){
+  const bad=[];const mark=(el,ok)=>{el.classList.toggle('bad',!ok);if(!ok)bad.push(el)};
+  $('#e-type').style.display=r.type?'none':'block';if(!r.type)bad.push($('#e-type'));
+  mark($('#w-name'),!!r.name);mark($('#w-org'),!!r.org);mark($('#w-position'),!!r.position);
+  mark($('#w-phone'),PH.test(r.phone));mark($('#w-email'),isSt(r.type)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email));
+  mark($('#w-bizno'),!r.bizno||/^\d{3}-\d{2}-\d{5}$/.test(r.bizno));
+  mark($('#w-empno'),!isSt(r.type)||!!r.empno);
+  mark($('#w-carno'),!r.car||!!r.carno);
+  [...compBox.children].forEach((row,i)=>{const c=r.companions[i];mark(row,!!c.name&&!!c.position&&(!c.phone||PH.test(c.phone)))});
+  mark($('#w-agreeComp'),!r.companions.length||r.agreeComp);
+  mark($('#w-agree1'),r.agreePrivacy);mark($('#w-agree2'),r.agreePhoto);mark($('#w-agree3'),r.agreePrize);
+  if(bad.length)bad[0].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  return!bad.length;
+}
+const people=r=>[{...r,rep:true,regNo:r.regNo,position:r.position},...(r.companions||[]).map(c=>({award:false,...c,type:r.type,org:r.org,dept:'',rep:false,repNo:r.regNo,repName:r.name,status:r.status}))];
+
+/* ---------- Supabase ---------- */
+const SB_URL='https://fawjniznvbavcvfozjuk.supabase.co',SB_KEY='sb_publishable_ZeEWfV38hB4ZQL5sCqzt4A_CDJUgDTj';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작됩니다.',PD_CLOSED:'사전 접수가 마감되었습니다. 산학협력단에 문의해 주세요.',
+ PD_DUP:'이 휴대전화 번호(또는 동반자 번호)로 이미 접수된 신청이 있습니다. 위의 \'내 접수 조회\'에서 확인해 주세요.',
+ PD_SEATS:'잔여석이 부족해 인원을 늘릴 수 없습니다. 산학협력단에 문의해 주세요.',PD_NOTFOUND:'접수번호와 휴대전화 번호가 일치하는 접수가 없습니다.',
+ PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
+ PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
+ PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 교직원 간 구분 변경은 할 수 없습니다.'};
+const errMsg=e=>{const m=String(e?.message||e||'');return ERR[m]||(m.startsWith('PD_INVALID')?'입력 내용을 다시 확인해 주세요. ('+m.slice(11)+')':'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')};
+async function rpc(fn,args){if(!sb)throw new Error('offline');const{data,error}=await sb.rpc(fn,args);if(error)throw error;if(data&&data.error)throw new Error(data.error);return data}
+
+function showReceipt(r){
+  $('#bNo').textContent=r.regNo||'—';
+  const box=$('#mine');box.hidden=false;f.hidden=true;$('#lookupBox').hidden=true;
+  const wait=r.status==='waitlist',ps=people(r);
+  box.innerHTML=`<div class="ticket"><div class="th"><div><small>${wait?'정원 초과 · 대기 접수':'PARTNERS DAY 2027 · QR 접수증'}</small><span id="tTitle"></span></div><span class="pill" style="background:var(--gold);color:#09162b;margin:0" id="tType"></span></div>
+  <div class="tb"><div class="qr" id="tQr"></div><div><span class="b-star" id="tStar" hidden>★ 시상 대상 · 09:30 리허설</span><div style="font-size:26px;font-weight:700" id="tName"></div><div class="help" style="font-size:15px" id="tOrg"></div><div id="tPills"></div></div></div>
+  <dl id="tDl"></dl>
+  <div class="tf"><button class="btn pri" type="button" id="editBtn">신청 내용 수정</button><button class="btn" type="button" id="cancelBtn">참석 취소</button><button class="btn" type="button" id="closeBtn">닫기</button></div></div>
+  <p class="help" style="margin:10px 0 0">${wait?'정원이 차서 대기자로 접수되었습니다. 자리가 나면 순서대로 연락드립니다.':'행사 당일 등록 데스크에서 이 화면의 QR을 보여 주세요. 화면을 캡처해 두시면 편합니다.'} 접수번호와 휴대전화 번호로 언제든 다시 조회 · 수정 · 취소할 수 있습니다.</p><p class="status" id="rStatus" aria-live="polite"></p>`;
+  $('#tTitle').textContent=wait?'대기 접수가 완료되었습니다':'사전 접수가 완료되었습니다';$('#tType').textContent=TYPES[r.type];
+  $('#tQr').innerHTML=qrSvg(r.regNo,'120px')+'<div class="num"></div>';$('#tQr div').textContent=r.regNo;
+  $('#tStar').hidden=!r.award;$('#tName').textContent=r.name;$('#tOrg').textContent=[r.org,r.position].filter(Boolean).join(' · ');
+  $('#tPills').innerHTML=[r.lunch?'호텔 중식 포함':'중식 불참',r.car?'주차 등록 '+r.carno:'대중교통'].map(t=>`<span class="pill">${esc(t)}</span>`).join('');
+  const rowsDl=[['접수번호',r.regNo],['일시','2027. 1. 28.(목) 10:00 (09:30 등록)'],['장소','호텔 나루 서울 엠갤러리 2층 나루 볼룸'],...ps.slice(1).map((c,i)=>[`동반자 ${i+1}`,`${c.name} · ${c.position} · 접수번호 ${c.regNo}`])];
+  $('#tDl').innerHTML=rowsDl.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('');
+  $('#cancelBtn').onclick=cancelReg;
+  $('#editBtn').onclick=()=>{box.hidden=true;f.hidden=false;$('#submitBtn').textContent='수정 내용 저장';f.scrollIntoView({block:'start'})};
+  $('#closeBtn').onclick=resetForm;
+  box.scrollIntoView({block:'start'});
+}
+function resetForm(){current=null;f.reset();compBox.innerHTML='';compSync();sync();$('#mine').hidden=true;$('#mine').innerHTML='';f.hidden=false;$('#lookupBox').hidden=false;$('#bNo').textContent='—';$('#submitBtn').textContent='사전 접수 완료 · QR 접수증 받기'}
+
+let current=null,auth=null,isAdmin=false,seats=null;
+function gate(){const g=$('#gate'),p=phase();g.hidden=p==='open';
+  g.textContent=p==='before'?`사전 접수는 2026년 12월 20일(일) 0시에 시작됩니다. 이미 접수하신 분은 '내 접수 조회'를 이용해 주세요.${isAdmin?' (관리자는 대리 등록이 가능합니다)':''}`:`사전 접수가 2027년 1월 20일(수)로 마감되었습니다.${isAdmin?' (관리자는 추가 등록이 가능합니다)':''}`;}
+async function loadSeats(){try{seats=await rpc('pd_seats');seatbar()}catch(e){}}
+function seatbar(){if(!seats)return;$('#remInd').textContent=Math.max(0,seats.capInd-seats.ind);$('#remFac').textContent=Math.max(0,seats.capFac-seats.fac)}
+
+/* lookup */
+$('#lkForm').addEventListener('input',e=>{if(e.target.matches('input[type=tel]'))e.target.value=fmtPhone(e.target.value)});
+$('#lkForm').addEventListener('submit',async e=>{e.preventDefault();const no=$('#lkNo').value.trim(),ph=$('#lkPhone').value.trim();
+  if(!no||!PH.test(ph)){$('#lkMsg').textContent='접수번호와 휴대전화 번호(010-0000-0000)를 입력해 주세요.';return}
+  $('#lkMsg').textContent='조회 중입니다…';
+  try{const r=await rpc('pd_lookup',{p_reg:no,p_phone:ph});$('#lkMsg').textContent='';
+    if(r.status==='cancelled'){$('#lkMsg').textContent='취소된 접수입니다. 다시 참석하시려면 아래 신청서로 새로 신청해 주세요.';return}
+    current={regNo:r.regNo,phone:r.phone};fill(r);showReceipt(r)}
+  catch(err){$('#lkMsg').textContent=errMsg(err)}});
+
+async function cancelReg(){
+  const b=$('#cancelBtn');if(!current)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=$('#comp').children.length?'동반자까지 모두 취소됩니다 · 한 번 더 누르세요':'한 번 더 누르면 취소됩니다';return}
+  b.disabled=true;
+  try{await rpc('pd_cancel',{p_reg:current.regNo,p_phone:current.phone});
+    resetForm();$('#gate').hidden=false;$('#gate').textContent='참석이 취소되었습니다. 다시 참석하시려면 아래 신청서를 제출해 주세요.';loadSeats();refreshAdmin()}
+  catch(e){b.disabled=false;$('#rStatus').textContent=errMsg(e)}
+}
+
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!current&&phase()!=='open'&&!isAdmin){$('#status').textContent=phase()==='before'?ERR.PD_BEFORE:ERR.PD_CLOSED;return}
+  const r=collect();if(!validate(r))return;
+  if(!sb){$('#status').textContent='접수 서버에 연결하지 못했습니다. 새로고침 후 다시 시도해 주세요.';return}
+  const btn=$('#submitBtn');btn.disabled=true;$('#status').textContent=current?'저장 중입니다…':'접수 중입니다…';
+  const p={...r,website:$('#website').value};
+  try{
+    const saved=current?await rpc('pd_update',{p_reg:current.regNo,p_phone:current.phone,p}):await rpc('pd_submit',{p});
+    current={regNo:saved.regNo,phone:saved.phone};fill(saved);
+    try{localStorage.setItem('pd27_regNo',saved.regNo)}catch(_){}
+    $('#status').textContent='';showReceipt(saved);loadSeats();refreshAdmin()}
+  catch(err){$('#status').textContent=errMsg(err)}
+  finally{btn.disabled=false}
+});
+
+/* ---------- admin ---------- */
+let rows=[];
+const ST={active:'접수',waitlist:'대기',cancelled:'취소'};
+function filtered(){const q=$('#q').value.trim().toLowerCase(),qf=$('#qf').value,qs=$('#qs').value;
+  return rows.filter(r=>(!qf||r.type===qf)&&(!qs||r.status===qs)&&(!q||people(r).some(p=>(String(p.name)+String(p.org)+String(p.regNo)).toLowerCase().includes(q))))}
+const sameTrack=t=>ORD.filter(x=>x!=='staff'&&isSt(x)===isSt(t));
+function renderAdmin(){
+  const P=rows.flatMap(people),act=P.filter(p=>p.status==='active');const c=fn=>act.filter(fn).length;
+  const ind=c(p=>track(p.type)==='ind'),fac=c(p=>isSt(p.type));
+  const st=[['전체 참석 인원',act.length,'정원 200명',act.length/2],['산업체 · 기관',ind,'정원 120명',ind/1.2],['교직원',fac,'정원 80명',fac/.8],['교원',c(p=>p.type==='faculty'),''],['직원',c(p=>p.type==='employee'),''],
+   ['프리미엄 가족회사',c(p=>p.type==='premium'),''],['일반 가족회사',c(p=>p.type==='family'),''],['ICC협의회',c(p=>p.type==='icc'),''],['일반 산업체 · 기관',c(p=>p.type==='etc'),''],
+   ['동반자',c(p=>!p.rep),'대표 신청 경유'],['중식 인원',c(p=>p.lunch),'식수 산정'],['차량',c(p=>p.rep&&p.car),'주차 등록'],['시상 대상',c(p=>p.award),'09:30 리허설'],
+   ['대기',P.filter(p=>p.status==='waitlist').length,''],['취소',P.filter(p=>p.status==='cancelled').length,'']];
+  $('#stats').innerHTML=st.map(s=>`<div class="stat"><div class="v num">${s[1]}</div><div class="l">${s[0]}${s[2]?' · '+s[2]:''}</div>${s[3]!==undefined?`<div class="meter"><i style="width:${Math.min(100,s[3])}%"></i></div>`:''}</div>`).join('');
+  const cell=v=>`<td>${esc(v)}</td>`;
+  const list=filtered();
+  $('#tbl tbody').innerHTML=list.length?list.flatMap(r=>people(r).map(p=>{
+    const ctl=p.rep?`<select data-act="type" data-reg="${esc(r.regNo)}" aria-label="구분 변경">${sameTrack(r.type).map(t=>`<option value="${t}"${t===r.type?' selected':''}>${esc(TYPES[t])}</option>`).join('')}</select>
+      <select data-act="status" data-reg="${esc(r.regNo)}" aria-label="상태 변경">${Object.keys(ST).map(s=>`<option value="${s}"${s===r.status?' selected':''}>${ST[s]}</option>`).join('')}</select>`:'';
+    return `<tr class="${p.rep?'':'sub'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · '))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td><label class="check" style="font-size:13px"><input type="checkbox" data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}"${p.award?' checked':''}><span>시상</span></label></td>${cell(ST[p.status]||'')}<td class="ctl">${ctl}</td></tr>`})).join('')
+   :'<tr><td colspan="10">아직 접수된 신청이 없습니다.</td></tr>';
+  renderBadges();
+}
+$('#q').addEventListener('input',renderAdmin);$('#qf').addEventListener('change',renderAdmin);$('#qs').addEventListener('change',renderAdmin);
+$('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,patch=a==='award'?{award:el.checked,person:el.dataset.person}:{[a]:el.value};
+  if(a==='status'&&el.value==='active'){const r=rows.find(x=>x.regNo===el.dataset.reg),tr=track(r.type),cap=tr==='ind'?120:80,used=rows.filter(x=>x.status==='active'&&track(x.type)===tr&&x.regNo!==r.regNo).reduce((s,x)=>s+1+x.companions.length,0);
+    if(used+1+r.companions.length>cap&&!confirm(`정원(${cap}명)을 넘게 됩니다. 그래도 접수로 바꿀까요?`)){renderAdmin();return}}
+  el.disabled=true;
+  try{const r=await rpc('pd_admin_set',{p_reg:el.dataset.reg,patch});rows=rows.map(x=>x.regNo===r.regNo?r:x);$('#adminMsg').textContent=`${r.regNo} 변경했습니다.`;renderAdmin();loadSeats()}
+  catch(err){$('#adminMsg').textContent=errMsg(err);renderAdmin()}});
+async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
+$('#reload').onclick=refreshAdmin;
+function csv(){
+  const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','관심분야','시상대상','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
+  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const t=x=>x?new Date(x).toLocaleString('ko-KR'):'';
+  const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.interests||[]).join('/'):'',p.award?'Y':'',p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
+  return '﻿'+[H,...out].map(a=>a.map(q).join(',')).join('\r\n');
+}
+function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('#adminMsg').textContent='복사했습니다. 엑셀에 붙여 넣으세요.'}catch(e){$('#adminMsg').textContent='복사가 막혀 있습니다.'}};
+$('#dl').onclick=()=>{download('PARTNERS_DAY_2027_사전접수.csv',csv(),'text/csv;charset=utf-8');$('#adminMsg').textContent=''};
+
+/* name badges */
+const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:grid;grid-template-rows:10mm 1fr 9mm;overflow:hidden;font-family:"IBM Plex Sans KR",sans-serif;border:.2mm dashed #b9c0d6;box-sizing:border-box;word-break:keep-all}
+.bdg .t{display:flex;align-items:center;justify-content:space-between;padding:0 5mm;color:#fff;font-weight:700;font-size:10pt}
+.bdg .t i{font-style:normal;font-family:"Space Grotesk",sans-serif;font-size:7.5pt;color:#f0dc9c}
+.bdg .m{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3mm;padding:0 5mm}
+.bdg .m>div{text-align:center;display:grid;gap:1mm;justify-items:center}
+.bdg .s{font-size:7.5pt;font-weight:700;color:#7a5a08;background:#f6eed6;border:.3mm solid #c59b27;border-radius:1mm;padding:.3mm 2mm}
+.bdg .n{font-weight:700;line-height:1.1}
+.bdg .o{font-size:10pt;color:#333c5c;line-height:1.3}
+.bdg .p{font-size:8.5pt;color:#56627e}
+.bdg .q{width:17mm;height:17mm}.bdg .q svg{width:17mm!important;height:17mm!important}
+.bdg .f{display:flex;justify-content:space-between;align-items:center;padding:0 5mm;font-size:7.5pt;color:#56627e;border-top:.4mm solid #c59b27}
+.bdg .f b{font-family:"Space Grotesk",sans-serif;color:#0f2342}`;
+document.head.insertAdjacentHTML('beforeend',`<style>${BCSS}.bprev{display:flex;flex-wrap:wrap;gap:12px}.bprev .bdg{box-shadow:0 4px 14px rgba(0,0,0,.14);border:0}.bprev .more{align-self:center;color:var(--mute);font-size:14px}</style>`);
+const nameSize=n=>n.length<=3?'28pt':n.length<=5?'22pt':n.length<=8?'17pt':'13pt';
+function badge(p){
+  const t=p.type||'etc',org=isSt(t)?'명지전문대학 '+(p.org||''):(p.org||'');
+  const sub=[p.rep?p.dept:'',p.position].filter(Boolean).join(' · ');
+  return `<div class="bdg"><div class="t" style="background:${TCOL[t]||TCOL.etc}"><span>${esc(TYPES[t]||'참가자')}</span><i>MJC PARTNERS DAY 2027</i></div>
+<div class="m"><div>${p.award?'<span class="s">★ 시상 대상</span>':''}<div class="n" style="font-size:${nameSize(String(p.name||''))}">${esc(p.name)}</div><div class="o">${esc(org)}</div>${sub?`<div class="p">${esc(sub)}</div>`:''}</div><div class="q">${qrSvg(String(p.regNo||''),'17mm')}</div></div>
+<div class="f"><span>2027. 1. 28. · 호텔 나루 서울 2층 나루 볼룸</span><b>${esc(p.regNo)}</b></div></div>`;
+}
+function badgeList(){
+  const q=$('#q').value.trim().toLowerCase();
+  return filtered().flatMap(people).filter(p=>p.status==='active'&&(!q||(String(p.name)+String(p.org)+String(p.regNo)).toLowerCase().includes(q)))
+   .sort((a,b)=>(ORD.indexOf(a.type)-ORD.indexOf(b.type))||String(a.name).localeCompare(String(b.name),'ko'));
+}
+function renderBadges(){const L=badgeList();
+  $('#bprev').innerHTML=L.length?L.slice(0,4).map(badge).join('')+`<span class="more">${L.length>4?`외 ${L.length-4}매 · `:''}총 ${L.length}매, A4 ${Math.ceil(L.length/8)}장</span>`:'<span class="more">출력할 접수자가 없습니다.</span>';}
+function sheetFile(L){
+  const pages=[];for(let i=0;i<L.length;i+=8)pages.push(L.slice(i,i+8));
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 명찰 (${L.length}매)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
+.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
+.pg{width:210mm;height:297mm;margin:10mm auto;background:#fff;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:60mm;justify-content:center;align-content:center;gap:4mm 6mm;break-after:page;box-sizing:border-box}
+${BCSS}@media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body>
+<div class="bar"><button onclick="print()">인쇄</button><span>A4 ${pages.length}장 · ${L.length}매 · 프린터 설정에서 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요.</span></div>
+${pages.map(p=>`<div class="pg">${p.map(badge).join('')}</div>`).join('')}</body></html>`;
+}
+$('#bdl').onclick=()=>{const L=badgeList();if(!L.length){$('#bmsg').textContent='출력할 접수자가 없습니다.';return}
+  download(`PARTNERS_DAY_2027_명찰_${L.length}매.html`,sheetFile(L),'text/html;charset=utf-8');$('#bmsg').textContent=`${L.length}매를 내려받았습니다.`};
+$('#bcp').onclick=async()=>{const L=badgeList();
+  const t=['구분\t성명\t소속\t직위\t시상\t접수번호',...L.map(p=>[TYPES[p.type]||'',p.name,isSt(p.type)?'명지전문대학 '+p.org:p.org,[p.rep?p.dept:'',p.position].filter(Boolean).join(' · '),p.award?'시상 대상':'',p.regNo].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('#bmsg').textContent=`${L.length}명분을 복사했습니다. 엑셀에 붙여 넣으면 표로 들어갑니다.`}catch(e){$('#bmsg').textContent='복사가 막혀 있습니다.'}};
+
+/* admin login (?admin) */
+const wantAdmin=new URLSearchParams(location.search).has('admin');
+async function enterAdmin(){
+  try{isAdmin=!!(await rpc('pd_is_admin'))}catch(e){isAdmin=false}
+  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;
+  $('#adminWho').textContent=isAdmin?`관리자로 로그인했습니다 (${auth?.user?.email||''}). 이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.`:'';
+  if(auth&&!isAdmin)$('#loginMsg').textContent='이 계정은 PARTNERS DAY 관리자로 등록되어 있지 않습니다.';
+  gate();if(isAdmin)refreshAdmin();
+}
+$('#adminLogin').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='로그인 중입니다…';
+  const{data,error}=await sb.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPw').value});
+  if(error){$('#loginMsg').textContent='이메일 또는 비밀번호가 맞지 않습니다.';return}
+  auth=data.session;$('#loginMsg').textContent='';enterAdmin()});
+$('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;rows=[];location.href=location.pathname+'?admin'};
+
+(async()=>{
+  try{const n=localStorage.getItem('pd27_regNo');if(n)$('#lkNo').value=n}catch(_){}
+  if(!sb){$('#status').textContent='접수 서버에 연결하지 못했습니다. 새로고침해 주세요.';return}
+  loadSeats();setInterval(loadSeats,60000);
+  const{data}=await sb.auth.getSession();auth=data.session;
+  if(auth||wantAdmin)await enterAdmin();
+  setInterval(()=>{if(isAdmin&&!document.hidden)refreshAdmin()},30000);
+})();
+compSync();sync();gate();
+}
+</script>
+</body>
+</html>
