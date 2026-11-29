@@ -1,0 +1,4 @@
+.vercel
+*.tmp
+public/
+page.b64
