@@ -747,12 +747,20 @@ function renderDraws(){
 async function loadDraws(){[draws,prizes]=await Promise.all([rpc('pd_admin_draws'),rpc('pd_admin_prizes')]);renderDraws();renderPrizes()}
 $('#drawList').addEventListener('click',async e=>{const no=e.target.dataset.undraw;if(!no||!confirm(`${no} 추첨 기록을 지울까요? 다시 추첨 대상이 됩니다.`))return;
   try{await rpc('pd_admin_draw_set',{p_no:no,p_act:'delete'});await loadDraws();renderAdmin()}catch(err){$('#drawMsg').textContent=errMsg(err)}});
-/* draw sounds: 3 sets of [roll while shuffling, hits on reveal] as [file, volume]; one is picked at random per draw (never the same twice in a row).
+/* draw sounds: sets of [roll while shuffling, hits on reveal] as [file, volume]; ms = shuffle length (default 2s).
+   One set is picked at random per draw (never the same twice in a row).
    Loaded only when the draw screen opens so public visitors don't download them; play errors are ignored so a draw never breaks */
 const SETS=[
   {roll:[['whoosh',.7],['toms',1]],hit:[['orch-hit',1],['big-hit',.8]]},
   {roll:[['drums',1]],hit:[['stab',1],['big-hit',.8]]},
-  {roll:[['toms',1]],hit:[['orch-hit',1],['stab',.9]]}];
+  {roll:[['toms',1]],hit:[['orch-hit',1],['stab',.9]]},
+  {roll:[['countdown',1]],hit:[['big-hit',.9],['orch-hit',1]],ms:3000},
+  {roll:[['perc',1],['whoosh2',.7]],hit:[['logo',1]]},
+  {roll:[['beats',1]],hit:[['logo',1],['big-hit',.6]]},
+  {roll:[['groove',1]],hit:[['orch-hit',1],['descend',.5]]},
+  {roll:[['whoosh2',.7],['toms',1]],hit:[['logo',1],['downlifter',.6]]},
+  {roll:[['perc',1]],hit:[['big-hit',.9],['downlifter',.6]]},
+  {roll:[['countdown',1],['perc',.5]],hit:[['stab',1],['logo',.9]],ms:3000}];
 const SFX={};
 const sfx=n=>SFX[n]||(SFX[n]=Object.assign(new Audio(`assets/sfx/${n}.mp3`),{preload:'auto'}));
 const preloadSfx=()=>SETS.forEach(s=>[...s.roll,...s.hit].forEach(([n])=>sfx(n)));
@@ -772,7 +780,7 @@ async function drawOne(){
     // shuffle display for ~2s; purely cosmetic, the winner comes from the server
     const P=rows.flatMap(people).filter(p=>p.status!=='cancelled');
     rollStart();
-    if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+2000;
+    if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+(set.ms||2000);
       while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
     const w=await res;lastNo=w.no;showDrawn(w);reveal();$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
   }catch(err){rollStop();showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
