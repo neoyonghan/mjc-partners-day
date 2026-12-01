@@ -1072,25 +1072,26 @@ const parseRows=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const 
 const readProg=()=>({...Object.fromEntries(PGF.map(k=>[k,$('#pg-'+k).value.trim()])),rows:parseRows($('#pgRows').value)});
 function fillProg(p){if($('#pgForm').contains(document.activeElement))return;PGF.forEach(k=>$('#pg-'+k).value=p[k]||'');$('#pgRows').value=rowsText(p.rows)}
 async function loadProgram(){try{const p=await rpc('pd_program');if(p?.rows){prog={...PG0,...p};renderSched(prog.rows);fillProg(prog);renderProgPrev()}}catch(e){}}
-const PCSS=`.pg{width:210mm;height:297mm;box-sizing:border-box;background:#fffdf8;color:#2b2118;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;padding:20mm 22mm 16mm;display:flex;flex-direction:column;position:relative;overflow:hidden;border-top:3.5mm solid #3a2a1c;word-break:keep-all}
-.pg .fr{position:absolute;inset:7mm 7mm 7mm;border:.35mm solid #c09440;outline:.2mm solid #c09440;outline-offset:-1.5mm;pointer-events:none}
-.pg .hd{display:flex;align-items:center;gap:2.5mm}.pg .hd img{height:11mm;display:block}.pg .hd img.w{height:7mm}
-.pg h1{font-size:28pt;line-height:1.15;margin:10mm 0 0;font-weight:800;letter-spacing:-.02em}.pg h1 span{color:#8c5a17;display:block}
-.pg .sub{font-size:17pt;font-weight:600;margin-top:2mm}.pg .tg{font-size:10.5pt;color:#6e6254;margin-top:2.5mm}
-.pg .meta{display:grid;grid-template-columns:auto 1fr;gap:1.5mm 5mm;margin:7mm 0 0;padding:4.5mm 0;border-top:.3mm solid #e0d2b8;border-bottom:.3mm solid #e0d2b8;font-size:10.5pt}
+// A5 (148×210mm) so two print side by side on one landscape A4 and are cut in half
+const PCSS=`.pg{width:148mm;height:210mm;box-sizing:border-box;background:#fffdf8;color:#2b2118;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;padding:13mm 14mm 10mm;display:flex;flex-direction:column;position:relative;overflow:hidden;border-top:2.5mm solid #3a2a1c;word-break:keep-all}
+.pg .fr{position:absolute;inset:5mm;border:.3mm solid #c09440;outline:.15mm solid #c09440;outline-offset:-1.2mm;pointer-events:none}
+.pg .hd{display:flex;align-items:center;gap:1.8mm}.pg .hd img{height:8mm;display:block}.pg .hd img.w{height:5mm}
+.pg h1{font-size:20pt;line-height:1.15;margin:6mm 0 0;font-weight:800;letter-spacing:-.02em}.pg h1 span{color:#8c5a17;display:block}
+.pg .sub{font-size:13pt;font-weight:600;margin-top:1.2mm}.pg .tg{font-size:8.5pt;color:#6e6254;margin-top:1.5mm}
+.pg .meta{display:grid;grid-template-columns:auto 1fr;gap:1mm 4mm;margin:4.5mm 0 0;padding:3mm 0;border-top:.25mm solid #e0d2b8;border-bottom:.25mm solid #e0d2b8;font-size:8.5pt}
 .pg .meta dt{color:#8c5a17;font-weight:700}.pg .meta dd{margin:0;font-weight:600}
-.pg .os{display:flex;align-items:center;gap:5mm;margin-top:8mm;font-size:14pt;font-weight:800;color:#3a2a1c}
-.pg .os::before,.pg .os::after{content:"";flex:1;border-top:.3mm double #c09440;height:1mm;border-bottom:.3mm solid #c09440}.pg .os span{letter-spacing:1em;margin-right:-1em}
-.pg ol{list-style:none;margin:3mm 0 0;padding:0}
-.pg li{display:grid;grid-template-columns:19mm minmax(0,1fr);gap:4mm;padding:var(--rp) 0;border-bottom:.2mm dotted #d6c4a0;align-items:baseline}
-.pg li time{font-weight:700;color:#8c5a17;font-variant-numeric:tabular-nums;font-size:11pt}
-.pg li b{font-size:12pt;font-weight:700}.pg li small{display:block;font-size:9.5pt;color:#6e6254;margin-top:.4mm}
-.pg li.key b{color:#8c5a17}.pg li.key b::before{content:"◆";color:#c09440;font-size:7pt;margin-right:1.6mm;vertical-align:.25em}
-.pg .ft{margin-top:auto;text-align:center;font-size:9pt;color:#6e6254;padding-top:4mm;white-space:pre-wrap}`;
-document.head.insertAdjacentHTML('beforeend',`<style>${PCSS}.pprev .pg{zoom:.42;box-shadow:0 4px 14px rgba(0,0,0,.14)}</style>`);
+.pg .os{display:flex;align-items:center;gap:4mm;margin-top:5mm;font-size:11pt;font-weight:800;color:#3a2a1c}
+.pg .os::before,.pg .os::after{content:"";flex:1;border-top:.25mm solid #c09440;height:.8mm;border-bottom:.25mm solid #c09440}.pg .os span{letter-spacing:1em;margin-right:-1em}
+.pg ol{list-style:none;margin:2mm 0 0;padding:0}
+.pg li{display:grid;grid-template-columns:13mm minmax(0,1fr);gap:3mm;padding:var(--rp) 0;border-bottom:.15mm dotted #d6c4a0;align-items:baseline}
+.pg li time{font-weight:700;color:#8c5a17;font-variant-numeric:tabular-nums;font-size:8.5pt}
+.pg li b{font-size:9.5pt;font-weight:700}.pg li small{display:block;font-size:7.5pt;color:#6e6254;margin-top:.2mm}
+.pg li.key b{color:#8c5a17}.pg li.key b::before{content:"◆";color:#c09440;font-size:5.5pt;margin-right:1.2mm;vertical-align:.25em}
+.pg .ft{margin-top:auto;text-align:center;font-size:7pt;color:#6e6254;padding-top:3mm;white-space:pre-wrap}`;
+document.head.insertAdjacentHTML('beforeend',`<style>${PCSS}.pprev .pg{zoom:.6;box-shadow:0 4px 14px rgba(0,0,0,.14)}</style>`);
 function progHtml(p){
-  // fit any number of rows on one page: shrink row padding as the list grows
-  const pad=Math.min(3.4,Math.max(.6,(150/Math.max(1,p.rows.length)-9.5)/2)).toFixed(2);
+  // fit any number of rows on one page: shrink row padding as the list grows (~100mm for the list)
+  const pad=Math.min(2.4,Math.max(.4,(100/Math.max(1,p.rows.length)-7)/2)).toFixed(2);
   return `<div class="pg"><div class="fr"></div><div class="hd"><img src="${LOGO_S}" alt=""><img class="w" src="${LOGO_W}" alt="명지전문대학"></div>
 <h1>${esc(p.title).replace(/(PARTNERS DAY\s*\d*)/,'<span>$1</span>')}</h1>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:''}${p.tag?`<div class="tg">${esc(p.tag)}</div>`:''}
 <dl class="meta">${[['일시',p.when],['장소',p.where],['사회',p.mc]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
@@ -1108,11 +1109,13 @@ $('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
 $('#pgReset').onclick=()=>{document.activeElement.blur();fillProg(PG0);renderProgPrev();$('#pgMsg').textContent='처음 식순을 채웠습니다. 저장해야 반영됩니다.'};
 const progFile=p=>`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 식순지</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
+<style>@page{size:A4 landscape;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
 .bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
-.pg{margin:10mm auto}${PCSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body>
-<div class="bar"><button onclick="print()">인쇄</button><span>A4 한 장 · 프린터 설정에서 '실제 크기(100%)', 여백 '없음', '배경 그래픽' 켜기로 인쇄하세요.</span></div>
-${progHtml(p)}</body></html>`;
+.sheet{width:297mm;height:210mm;margin:10mm auto;background:#fff;display:flex;justify-content:center;position:relative}
+.sheet::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:.2mm dashed #b8b8b8}
+${PCSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{background:#fff}.bar{display:none}.sheet{margin:0}}</style></head><body>
+<div class="bar"><button onclick="print()">인쇄</button><span>A4 가로 한 장에 식순지 2매(A5) · '실제 크기(100%)', 여백 '없음', '배경 그래픽' 켜기로 인쇄한 뒤 가운데 점선을 자르세요.</span></div>
+<div class="sheet">${progHtml(p)}${progHtml(p)}</div></body></html>`;
 $('#pdl').onclick=()=>{download('PARTNERS_DAY_2027_식순지.html',progFile(readProg()),'text/html;charset=utf-8');$('#pmsg').textContent='식순지를 내려받았습니다.'};
 $('#pfull').onclick=()=>{const w=window.open(URL.createObjectURL(new Blob([progFile(readProg())],{type:'text/html;charset=utf-8'})),'_blank');
   if(!w)$('#pmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
