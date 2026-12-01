@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARTNERS DAY 2027 사전 접수</title>
 <link rel="icon" type="image/png" href="assets/mjc-symbol.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url(PretendardVariable.woff2) format("woff2-variations"),url(PretendardVariable.woff2) format("woff2")}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
@@ -457,6 +457,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
       <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고, 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
+      <form id="prizeForm" style="display:grid;gap:8px;margin:0 0 14px">
+        <label class="f" for="prizeTxt"><span>경품 목록 <span class="help">한 줄에 하나씩 '경품 이름 수량' (추첨 순서대로, 최대 50개)</span></span></label>
+        <textarea id="prizeTxt" rows="5" placeholder="아이패드 미니 1&#10;에어팟 프로 2&#10;스타벅스 기프티콘 10"></textarea>
+        <div class="tools" style="margin:0"><button class="btn pri" type="submit" id="prizeSave">경품 목록 저장</button><span class="help" id="prizeMsg" aria-live="polite"></span></div>
+      </form>
       <div class="tools"><button class="btn pri" id="drawOpen" type="button">추첨 화면 열기 (전체 화면)</button><span class="help" id="drawMsg" aria-live="polite"></span></div>
       <ol id="drawList"></ol>
     </div>
@@ -606,7 +611,7 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_SEATS:'잔여석이 부족해 인원을 늘릴 수 없습니다. 산학협력단에 문의해 주세요.',PD_NOTFOUND:'접수번호와 휴대전화 번호가 일치하는 접수가 없습니다.',
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
- PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.'};
+ PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.'};
 ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
 function periodText(){
   ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
@@ -740,7 +745,17 @@ const drawLabel=no=>{const d=draws.find(x=>x.no===no);return d?(d.absent?'불참
 function renderPrizes(){const s=$('#dsPrize'),cur=s.value,left=p=>p.qty-p.won;
   s.hidden=!prizes.length;
   s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}"${left(p)>0?'':' disabled'}>${esc(p.name)} · 남은 ${left(p)}/${p.qty}</option>`).join('');
-  const keep=prizes.find(p=>p.name===cur&&left(p)>0)||prizes.find(p=>left(p)>0);if(keep)s.value=keep.name}
+  const keep=prizes.find(p=>p.name===cur&&left(p)>0)||prizes.find(p=>left(p)>0);if(keep)s.value=keep.name;
+  if(document.activeElement!==$('#prizeTxt'))$('#prizeTxt').value=prizes.map(p=>`${p.name} ${p.qty}`).join('\n')}
+// "이름 수량" per line; the trailing number is the quantity
+const parsePrizes=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s+(\d{1,4})\s*(개|명|매)?$/);return m?{name:m[1].trim(),qty:+m[2]}:{bad:l}});
+$('#prizeForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#prizeMsg'),L=parsePrizes($('#prizeTxt').value),bad=L.find(p=>p.bad||p.qty<1||p.qty>1000);
+  if(bad){m.textContent=`'${bad.bad||bad.name}' 줄을 확인해 주세요. 끝에 1~1000 사이 수량을 적어야 합니다.`;return}
+  if(new Set(L.map(p=>p.name)).size<L.length){m.textContent='같은 이름의 경품이 두 줄 있습니다. 수량을 합쳐 한 줄로 적어 주세요.';return}
+  if(L.length>50){m.textContent='경품은 50개까지 입력할 수 있습니다.';return}
+  $('#prizeSave').disabled=true;m.textContent='저장 중입니다…';
+  try{prizes=await rpc('pd_admin_set_prizes',{p_list:L});$('#prizeTxt').blur();renderPrizes();m.textContent=L.length?`저장했습니다. 경품 ${L.length}종, 총 ${L.reduce((s,p)=>s+p.qty,0)}개.`:'경품 목록을 비웠습니다. 경품 없이 추첨합니다.'}
+  catch(err){m.textContent=errMsg(err)}finally{$('#prizeSave').disabled=false}});
 const person=no=>rows.flatMap(people).find(p=>p.regNo===no);
 function renderDraws(){
   $('#drawList').innerHTML=draws.map(d=>{const p=person(d.no);return `<li>${esc(d.no)} ${esc(p?.name||'')} · ${esc(p?.org||'')} — <b>${esc(drawLabel(d.no))}</b> <button class="btn" type="button" data-undraw="${esc(d.no)}" style="min-height:32px;padding:0 10px;font-size:13px">기록 삭제</button></li>`}).join('');
@@ -804,7 +819,10 @@ function csv(){
   const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.liaison||''):'',p.rep?(r.interests||[]).join('/'):'',p.award?'Y':'',drawLabel(p.regNo),p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
   return '﻿'+[H,...out].map(a=>a.map(q).join(',')).join('\r\n');
 }
-function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+// artifact viewer blocks <a download>; save through the downloads capability there
+const dlCap=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function download(name,data,type){const d=await dlCap;if(d){try{await d.save({filename:name,data:new Blob([data],{type})})}catch(e){if(e?.code!=='declined')$('#adminMsg').textContent='파일을 저장하지 못했습니다. CSV 복사를 이용해 주세요.'}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('#adminMsg').textContent='복사했습니다. 엑셀에 붙여 넣으세요.'}catch(e){$('#adminMsg').textContent='복사가 막혀 있습니다.'}};
 $('#dl').onclick=()=>{download('PARTNERS_DAY_2027_사전접수.csv',csv(),'text/csv;charset=utf-8');$('#adminMsg').textContent=''};
 

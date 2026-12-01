@@ -3,7 +3,7 @@
 명지전문대학 산학협력단 성과공유회(2027. 1. 28.(목) 10:00, 호텔 나루 서울 엠갤러리) 사전 접수 페이지입니다.
 
 - 배포: https://mjc-partners-day-2027.vercel.app/
-- 관리자 화면: 주소 끝에 `?admin` (Supabase 계정 로그인)
+- 관리자 화면: https://mjc-partners-day-2027.vercel.app/admin (또는 주소 끝에 `?admin`, Supabase 계정 로그인). `build.js`가 `index.html`에서 `admin.html`을 만듭니다.
 - 사전 접수 기간: 2026. 12. 20.(일) ~ 2027. 1. 20.(수)
 
 ## 구성
