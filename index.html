@@ -493,6 +493,27 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="bprev cprev" id="cprev"></div>
     </div>
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>식순 · 식순지</h3>
+      <p class="help" style="margin:0 0 12px">식순을 고치고 저장하면 신청 페이지의 '프로그램 (안)'도 함께 바뀝니다. 식순지는 A4 한 장으로 인쇄합니다.</p>
+      <form id="pgForm" style="display:grid;gap:14px">
+        <div class="prow" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="f"><span>행사명</span><input type="text" id="pg-title" maxlength="60"></label>
+          <label class="f"><span>부제</span><input type="text" id="pg-sub" maxlength="60"></label>
+          <label class="f"><span>문구</span><input type="text" id="pg-tag" maxlength="80"></label>
+        </div>
+        <div class="prow" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="f"><span>일시</span><input type="text" id="pg-when" maxlength="60"></label>
+          <label class="f"><span>장소</span><input type="text" id="pg-where" maxlength="60"></label>
+          <label class="f"><span>사회 <span class="help">비우면 빠집니다</span></span><input type="text" id="pg-mc" maxlength="60"></label>
+        </div>
+        <label class="f"><span>식순 <span class="help">한 줄에 하나씩 '시간 | 순서 | 설명' (설명은 생략 가능). 줄 앞에 * 를 붙이면 강조합니다.</span></span><textarea id="pgRows" rows="10" maxlength="4000" style="font-variant-numeric:tabular-nums"></textarea></label>
+        <label class="f"><span>아래쪽 문구</span><input type="text" id="pg-host" maxlength="120"></label>
+        <div class="tools" style="margin:0"><button class="btn pri" type="submit" id="pgSave">식순 저장</button><button class="btn" type="button" id="pgReset">처음 식순으로 되돌리기</button><span class="help" id="pgMsg" aria-live="polite"></span></div>
+      </form>
+      <div class="tools" style="margin-top:14px"><button class="btn pri" id="pdl" type="button">식순지 인쇄 파일 내려받기</button><button class="btn" id="pfull" type="button">A4 인쇄 미리보기</button><span class="help" id="pmsg"></span></div>
+      <div class="bprev pprev" id="pprev"></div>
+    </div>
+    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
       <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고, 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
       <form id="prizeForm" style="display:grid;gap:8px;margin:0 0 14px">
@@ -538,7 +559,9 @@ const PROGRAM=[
  ['12:20','우수교원 · 우수 산업체 시상 · 기념 촬영','','key'],
  ['13:00','중식 · 네트워킹','호텔 연회 중식'],
  ['14:00','경품 추첨 · 폐회','현장 참석자 대상','key']];
-$('#sched').innerHTML=PROGRAM.map(p=>`<li class="${p[3]||''}"><time class="num">${p[0]}</time><div><b>${p[1]}</b>${p[2]?`<small>${p[2]}</small>`:''}</div></li>`).join('');
+// rows come from the admin-edited programme once loaded, so escape them
+const renderSched=R=>$('#sched').innerHTML=R.map(p=>`<li class="${p[3]?'key':''}"><time class="num">${esc(p[0])}</time><div><b>${esc(p[1])}</b>${p[2]?`<small>${esc(p[2])}</small>`:''}</div></li>`).join('');
+renderSched(PROGRAM);
 
 const ev=new Date('2027-01-28T10:00:00+09:00');
 const dd=Math.ceil((ev-new Date())/864e5);
@@ -649,7 +672,7 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_SEATS:'잔여석이 부족해 인원을 늘릴 수 없습니다. 산학협력단에 문의해 주세요.',PD_NOTFOUND:'접수번호와 휴대전화 번호가 일치하는 접수가 없습니다.',
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
- PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.','PD_INVALID:awardKind':'상 종류를 골라 주세요.','PD_INVALID:cert':'상장 서식이 너무 깁니다. 문구를 줄여 주세요.'};
+ PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.','PD_INVALID:awardKind':'상 종류를 골라 주세요.','PD_INVALID:cert':'상장 서식이 너무 깁니다. 문구를 줄여 주세요.','PD_INVALID:program':'식순은 40줄까지, 전체 2만 자 이내로 입력해 주세요.'};
 ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
 function periodText(){
   ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
@@ -1037,6 +1060,64 @@ $('#cfull').onclick=()=>{const L=awardees();
   if(!w)$('#cmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
 fillCertForm(cert);
 
+/* programme (식순): one source for the sign-up page schedule and the printed A4 식순지 */
+const PG0={title:'MJC 산학협력 PARTNERS DAY 2027',sub:'성과공유회',tag:'함께 만든 성과를 나누고, 다음 협력을 엽니다',when:'2027. 1. 28.(목) 10:00 ~ 14:30',
+  where:'호텔 나루 서울 엠갤러리 2층 나루 볼룸',mc:'',host:'주최 명지전문대학  ·  주관 산학협력단 · 혁신지원사업단 · 앵커사업단',rows:PROGRAM.map(p=>[p[0],p[1],p[2]||'',!!p[3]])};
+const PGF=['title','sub','tag','when','where','mc','host'];
+let prog=structuredClone(PG0);
+const rowsText=R=>R.map(r=>`${r[3]?'* ':''}${r[0]} | ${r[1]}${r[2]?' | '+r[2]:''}`).join('\n');
+// "시간 | 순서 | 설명" per line; a leading * marks a highlighted item
+const parseRows=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const key=l.startsWith('*'),c=l.replace(/^\*\s*/,'').split('|').map(s=>s.trim());
+  return c.length<2?['',c[0],'',key]:[c[0],c[1],c.slice(2).join(' | '),key]});
+const readProg=()=>({...Object.fromEntries(PGF.map(k=>[k,$('#pg-'+k).value.trim()])),rows:parseRows($('#pgRows').value)});
+function fillProg(p){if($('#pgForm').contains(document.activeElement))return;PGF.forEach(k=>$('#pg-'+k).value=p[k]||'');$('#pgRows').value=rowsText(p.rows)}
+async function loadProgram(){try{const p=await rpc('pd_program');if(p?.rows){prog={...PG0,...p};renderSched(prog.rows);fillProg(prog);renderProgPrev()}}catch(e){}}
+const PCSS=`.pg{width:210mm;height:297mm;box-sizing:border-box;background:#fffdf8;color:#2b2118;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;padding:20mm 22mm 16mm;display:flex;flex-direction:column;position:relative;overflow:hidden;border-top:3.5mm solid #3a2a1c;word-break:keep-all}
+.pg .fr{position:absolute;inset:7mm 7mm 7mm;border:.35mm solid #c09440;outline:.2mm solid #c09440;outline-offset:-1.5mm;pointer-events:none}
+.pg .hd{display:flex;align-items:center;gap:2.5mm}.pg .hd img{height:11mm;display:block}.pg .hd img.w{height:7mm}
+.pg h1{font-size:28pt;line-height:1.15;margin:10mm 0 0;font-weight:800;letter-spacing:-.02em}.pg h1 span{color:#8c5a17;display:block}
+.pg .sub{font-size:17pt;font-weight:600;margin-top:2mm}.pg .tg{font-size:10.5pt;color:#6e6254;margin-top:2.5mm}
+.pg .meta{display:grid;grid-template-columns:auto 1fr;gap:1.5mm 5mm;margin:7mm 0 0;padding:4.5mm 0;border-top:.3mm solid #e0d2b8;border-bottom:.3mm solid #e0d2b8;font-size:10.5pt}
+.pg .meta dt{color:#8c5a17;font-weight:700}.pg .meta dd{margin:0;font-weight:600}
+.pg .os{display:flex;align-items:center;gap:5mm;margin-top:8mm;font-size:14pt;font-weight:800;color:#3a2a1c}
+.pg .os::before,.pg .os::after{content:"";flex:1;border-top:.3mm double #c09440;height:1mm;border-bottom:.3mm solid #c09440}.pg .os span{letter-spacing:1em;margin-right:-1em}
+.pg ol{list-style:none;margin:3mm 0 0;padding:0}
+.pg li{display:grid;grid-template-columns:19mm minmax(0,1fr);gap:4mm;padding:var(--rp) 0;border-bottom:.2mm dotted #d6c4a0;align-items:baseline}
+.pg li time{font-weight:700;color:#8c5a17;font-variant-numeric:tabular-nums;font-size:11pt}
+.pg li b{font-size:12pt;font-weight:700}.pg li small{display:block;font-size:9.5pt;color:#6e6254;margin-top:.4mm}
+.pg li.key b{color:#8c5a17}.pg li.key b::before{content:"◆";color:#c09440;font-size:7pt;margin-right:1.6mm;vertical-align:.25em}
+.pg .ft{margin-top:auto;text-align:center;font-size:9pt;color:#6e6254;padding-top:4mm;white-space:pre-wrap}`;
+document.head.insertAdjacentHTML('beforeend',`<style>${PCSS}.pprev .pg{zoom:.42;box-shadow:0 4px 14px rgba(0,0,0,.14)}</style>`);
+function progHtml(p){
+  // fit any number of rows on one page: shrink row padding as the list grows
+  const pad=Math.min(3.4,Math.max(.6,(150/Math.max(1,p.rows.length)-9.5)/2)).toFixed(2);
+  return `<div class="pg"><div class="fr"></div><div class="hd"><img src="${LOGO_S}" alt=""><img class="w" src="${LOGO_W}" alt="명지전문대학"></div>
+<h1>${esc(p.title).replace(/(PARTNERS DAY\s*\d*)/,'<span>$1</span>')}</h1>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:''}${p.tag?`<div class="tg">${esc(p.tag)}</div>`:''}
+<dl class="meta">${[['일시',p.when],['장소',p.where],['사회',p.mc]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+<div class="os"><span>식순</span></div><ol style="--rp:${pad}mm">${p.rows.map(r=>`<li class="${r[3]?'key':''}"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b>${r[2]?`<small>${esc(r[2])}</small>`:''}</div></li>`).join('')}</ol>
+${p.host?`<div class="ft">${esc(p.host)}</div>`:''}</div>`}
+const renderProgPrev=()=>{$('#pprev').innerHTML=progHtml(readProg())};
+$('#pgForm').addEventListener('input',renderProgPrev);
+$('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#pgMsg'),p=readProg(),bad=p.rows.find(r=>!r[1]);
+  if(!p.rows.length){m.textContent='식순을 한 줄 이상 입력해 주세요.';return}
+  if(bad){m.textContent=`'${bad[0]}' 줄의 순서 이름이 비어 있습니다. '시간 | 순서 | 설명' 형식인지 확인해 주세요.`;return}
+  if(p.rows.length>40){m.textContent=ERR['PD_INVALID:program'];return}
+  $('#pgSave').disabled=true;m.textContent='저장 중입니다…';
+  try{prog={...PG0,...await rpc('pd_admin_set_program',{p})};document.activeElement.blur();renderSched(prog.rows);fillProg(prog);renderProgPrev();m.textContent=`저장했습니다. 신청 페이지 프로그램도 바뀌었습니다 (${prog.rows.length}개 순서).`}
+  catch(err){m.textContent=errMsg(err)}finally{$('#pgSave').disabled=false}});
+$('#pgReset').onclick=()=>{document.activeElement.blur();fillProg(PG0);renderProgPrev();$('#pgMsg').textContent='처음 식순을 채웠습니다. 저장해야 반영됩니다.'};
+const progFile=p=>`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 식순지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
+.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
+.pg{margin:10mm auto}${PCSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body>
+<div class="bar"><button onclick="print()">인쇄</button><span>A4 한 장 · 프린터 설정에서 '실제 크기(100%)', 여백 '없음', '배경 그래픽' 켜기로 인쇄하세요.</span></div>
+${progHtml(p)}</body></html>`;
+$('#pdl').onclick=()=>{download('PARTNERS_DAY_2027_식순지.html',progFile(readProg()),'text/html;charset=utf-8');$('#pmsg').textContent='식순지를 내려받았습니다.'};
+$('#pfull').onclick=()=>{const w=window.open(URL.createObjectURL(new Blob([progFile(readProg())],{type:'text/html;charset=utf-8'})),'_blank');
+  if(!w)$('#pmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
+fillProg(prog);renderProgPrev();
+
 /* admin login (?admin) */
 const wantAdmin=new URLSearchParams(location.search).has('admin');
 async function enterAdmin(){
@@ -1055,7 +1136,7 @@ $('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;r
 (async()=>{
   try{const n=localStorage.getItem('pd27_regNo');if(n)$('#lkNo').value=n}catch(_){}
   if(!sb){$('#status').textContent='접수 서버에 연결하지 못했습니다. 새로고침해 주세요.';return}
-  loadSeats();loadPeriod();setInterval(()=>{loadSeats();loadPeriod()},60000);
+  loadSeats();loadPeriod();loadProgram();setInterval(()=>{loadSeats();loadPeriod()},60000);
   const{data}=await sb.auth.getSession();auth=data.session;
   if(auth||wantAdmin)await enterAdmin();
   setInterval(()=>{if(isAdmin&&!document.hidden)refreshAdmin()},30000);
