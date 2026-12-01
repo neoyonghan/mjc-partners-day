@@ -6,6 +6,7 @@
 <title>PARTNERS DAY 2027 사전 접수</title>
 <link rel="icon" type="image/png" href="assets/mjc-symbol.png">
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url(PretendardVariable.woff2) format("woff2-variations"),url(PretendardVariable.woff2) format("woff2")}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
@@ -455,6 +456,43 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="bprev" id="bprev"></div>
     </div>
     <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>시상 · 상장</h3>
+      <p class="help" style="margin:0 0 12px">접수자를 골라 상 종류와 함께 수상자로 등록합니다. 아래 접수 목록 표의 '시상' 칸에서도 바꿀 수 있고, 수상자 명찰에는 ★ 시상 대상이 찍힙니다. 아직 접수하지 않은 수상자는 위 신청서로 먼저 대리 등록하세요.</p>
+      <form id="awForm" class="tools" style="display:flex">
+        <input type="text" id="awWho" list="awPeople" placeholder="접수번호 또는 이름으로 찾기" aria-label="수상자" autocomplete="off"><datalist id="awPeople"></datalist>
+        <select id="awKind" aria-label="상 종류" style="width:auto"></select>
+        <button class="btn pri" type="submit">수상자 등록</button><span class="help" id="awMsg" aria-live="polite"></span>
+      </form>
+      <div class="scroll"><table class="list stack"><thead><tr><th>순서</th><th>상</th><th>접수자</th><th>상장 번호</th><th>상장에 쓸 이름</th><th>상장에 쓸 기관 · 학과</th><th></th></tr></thead><tbody id="awList"></tbody></table></div>
+      <p class="help" style="margin:8px 0 0">상장 번호 · 이름 · 기관 칸을 비워 두면 회색으로 보이는 기본값을 씁니다. 산업체 상장에 접수자 대신 대표자 이름(공동 대표는 '김여일, 김기윤')을 적을 때 쓰세요. 칸을 벗어나면 바로 저장됩니다.</p>
+      <form id="certForm" style="display:grid;gap:16px;margin-top:22px">
+        <h3 style="margin:0">상장 서식 <span class="help">상장 용지에 글자만 인쇄합니다</span></h3>
+        <div class="prow" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+          <label class="f"><span>고칠 상</span><select id="ckSel"></select></label>
+          <label class="f"><span>상 이름</span><input type="text" id="ckName" maxlength="40"></label>
+        </div>
+        <div class="row">
+          <label class="f"><span>수상자 표기 <span class="help">한 줄씩 양쪽 끝까지 고르게 벌립니다</span></span><textarea id="ckWho" rows="4" maxlength="200"></textarea></label>
+          <label class="f"><span>본문</span><textarea id="ckBody" rows="4" maxlength="1000"></textarea></label>
+        </div>
+        <div class="prow" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <label class="f"><span>번호 형식</span><input type="text" id="ctNo" maxlength="40"></label>
+          <label class="f"><span>날짜</span><input type="text" id="ctDate" maxlength="40"></label>
+          <label class="f"><span>발행인</span><input type="text" id="ctIssuer" maxlength="60"></label>
+        </div>
+        <div class="prow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+          <label class="f"><span>위 여백 (mm)</span><input type="number" id="ctTop" min="0" max="150" step="1"></label>
+          <label class="f"><span>좌우 여백 (mm)</span><input type="number" id="ctSide" min="0" max="60" step="1"></label>
+          <label class="f"><span>글자 크기 (%)</span><input type="number" id="ctScale" min="50" max="200" step="5"></label>
+          <label class="check" style="align-self:center"><input type="checkbox" id="ctTitle"><span>'상 장' 제목 인쇄 (용지에 없을 때)</span></label>
+        </div>
+        <p class="help" style="margin:0">문구에 쓸 수 있는 칸: {기관} {성명} {직위} {부서} {상}. 수상자 표기의 {성명}은 크게 찍힙니다. 번호 형식의 {번호}는 위 수상자 목록 순서입니다. 새 용지는 일반 A4에 한 장 시험 인쇄해 용지와 겹쳐 본 뒤 여백을 맞추세요.</p>
+        <div class="tools" style="margin:0"><button class="btn pri" type="submit" id="ctSave">상장 서식 저장</button><button class="btn" type="button" id="ctReset">기본 서식으로 되돌리기</button><span class="help" id="ctMsg" aria-live="polite"></span></div>
+      </form>
+      <div class="tools" style="margin-top:14px"><button class="btn pri" id="cdl" type="button">상장 인쇄 파일 내려받기</button><button class="btn" id="cfull" type="button">A4 인쇄 미리보기</button><span class="help" id="cmsg"></span></div>
+      <div class="bprev cprev" id="cprev"></div>
+    </div>
+    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
       <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고, 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
       <form id="prizeForm" style="display:grid;gap:8px;margin:0 0 14px">
@@ -611,7 +649,7 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_SEATS:'잔여석이 부족해 인원을 늘릴 수 없습니다. 산학협력단에 문의해 주세요.',PD_NOTFOUND:'접수번호와 휴대전화 번호가 일치하는 접수가 없습니다.',
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
- PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.'};
+ PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.','PD_INVALID:awardKind':'상 종류를 골라 주세요.','PD_INVALID:cert':'상장 서식이 너무 깁니다. 문구를 줄여 주세요.'};
 ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
 function periodText(){
   ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
@@ -726,13 +764,13 @@ function renderAdmin(){
   $('#tbl tbody').innerHTML=list.length?list.flatMap(r=>people(r).map(p=>{
     const ctl=p.rep?`<select data-act="type" data-reg="${esc(r.regNo)}" aria-label="구분 변경">${sameTrack(r.type).map(t=>`<option value="${t}"${t===r.type?' selected':''}>${esc(TYPES[t])}</option>`).join('')}</select>
       <select data-act="status" data-reg="${esc(r.regNo)}" aria-label="상태 변경">${Object.keys(ST).map(s=>`<option value="${s}"${s===r.status?' selected':''}>${ST[s]}</option>`).join('')}</select>`:'';
-    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td><label class="check" style="font-size:13px"><input type="checkbox" data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}"${p.award?' checked':''}><span>시상</span></label></td>${cell(ST[p.status]||'')}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
+    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td class="ctl"><select data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}" aria-label="시상"><option value="">-</option>${Object.keys(AK).map(k=>`<option value="${k}"${kindOf(p)===k?' selected':''}>${AK[k]}</option>`).join('')}</select></td>${cell(ST[p.status]||'')}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
    :'<tr><td colspan="11">아직 접수된 신청이 없습니다.</td></tr>';
-  renderBadges();
+  renderBadges();renderAwards();
 }
 $('#q').addEventListener('input',renderAdmin);$('#qf').addEventListener('change',renderAdmin);$('#qs').addEventListener('change',renderAdmin);
 $('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
-  const a=el.dataset.act,patch=a==='award'?{award:el.checked,person:el.dataset.person}:{[a]:el.value};
+  const a=el.dataset.act,patch=a==='award'?{award:!!el.value,kind:el.value||null,person:el.dataset.person}:{[a]:el.value};
   if(a==='status'&&el.value==='active'){const r=rows.find(x=>x.regNo===el.dataset.reg),tr=track(r.type),cap=tr==='ind'?seats?.capInd??120:seats?.capFac??80,used=rows.filter(x=>x.status==='active'&&track(x.type)===tr&&x.regNo!==r.regNo).reduce((s,x)=>s+1+x.companions.length,0);
     if(used+1+r.companions.length>cap&&!confirm(`정원(${cap}명)을 넘게 됩니다. 그래도 접수로 바꿀까요?`)){renderAdmin();return}}
   el.disabled=true;
@@ -810,13 +848,13 @@ $('#dsAbsent').onclick=async()=>{if(!lastNo)return;try{await rpc('pd_admin_draw_
 const closeDraw=()=>{rollStop();$('#drawScreen').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#drawOpen').focus()};
 $('#dsClose').onclick=closeDraw;
 $('#drawScreen').addEventListener('keydown',e=>{if(e.key==='Escape')closeDraw()});
-async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');try{await loadDraws()}catch(e){};renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
+async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');try{await loadDraws()}catch(e){};try{await loadCert()}catch(e){};renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
 $('#reload').onclick=refreshAdmin;
 function csv(){
   const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번/학번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','연계교수/학과','관심분야','시상대상','경품추첨','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const t=x=>x?new Date(x).toLocaleString('ko-KR'):'';
-  const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.liaison||''):'',p.rep?(r.interests||[]).join('/'):'',p.award?'Y':'',drawLabel(p.regNo),p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
+  const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.liaison||''):'',p.rep?(r.interests||[]).join('/'):'',p.award?cert.kinds[kindOf(p)].name:'',drawLabel(p.regNo),p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
   return '﻿'+[H,...out].map(a=>a.map(q).join(',')).join('\r\n');
 }
 // artifact viewer blocks <a download>; save through the downloads capability there
@@ -894,6 +932,110 @@ $('#bdl').onclick=()=>{const L=badgeList();if(!L.length){$('#bmsg').textContent=
 $('#bcp').onclick=async()=>{const L=badgeList();
   const t=['구분\t성명\t소속\t직위\t시상\t접수번호',...L.map(p=>[TYPES[p.type]||'',p.name,isSt(p.type)?'명지전문대학 '+p.org:p.org,[p.rep?p.dept:'',p.position].filter(Boolean).join(' · '),p.award?'시상 대상':'',p.regNo].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);$('#bmsg').textContent=`${L.length}명분을 복사했습니다. 엑셀에 붙여 넣으면 표로 들어갑니다.`}catch(e){$('#bmsg').textContent='복사가 막혀 있습니다.'}};
+
+/* awards & certificates: text only, printed onto pre-printed certificate paper; layout follows the 2026 MJC 상장 */
+const AK={faculty_top:'최우수교원',faculty:'우수교원',industry_top:'최우수기업',industry:'우수기업',growth:'성장기업'};
+// rows marked before award kinds existed have no kind: infer it from the person's track
+const kindOf=p=>p.award?(AK[p.awardKind]?p.awardKind:isSt(p.type)?'faculty':'industry'):'';
+const defKind=p=>isSt(p.type)?'faculty':'industry';
+const FAC_WHO='명지전문대학\n{기관}\n{직위} {성명}',BIZ_WHO='{기관}\n대표 {성명}';
+const FAC_BODY='교수님께서는 산학협력 교육과정 운영, 산업체 연계 활동 및 공동 프로젝트 수행을 통해 현장 수요 기반 교육과 산학연 협력 성과를 창출하여, 대학–산업–지역이 연계된 산학협력 생태계 구축에 크게 기여하였기에 이에 표창합니다.';
+const BIZ_BODY='귀사는 명지전문대학과의 협력을 통해 산학협력 교육과정 운영, 산업체 연계 활동 및 공동 프로젝트 수행 등에 적극 참여하여 대학과 산업체 간 산학협력 활성화에 크게 기여하였기에 이에 표창합니다.';
+const GROW_BODY='귀사는 명지전문대학과의 협력을 통해 산학협력 교육과정 운영, 산업체 연계 활동 및 공동 프로젝트 수행 등에 적극 참여하여, 산학협력 성과가 우수한 산학협력 성장기업으로 선정되어 이에 표창합니다.';
+const CERT0={no:'제 2027-{번호}호',date:'2027 년 1 월 28 일',issuer:'명지전문대학 총장',title:true,top:25,side:22,scale:100,per:{},kinds:{
+  faculty_top:{name:'산학협력 최우수교원상',who:FAC_WHO,body:FAC_BODY},faculty:{name:'산학협력 우수교원상',who:FAC_WHO,body:FAC_BODY},
+  industry_top:{name:'산학협력 최우수기업상',who:BIZ_WHO,body:BIZ_BODY},industry:{name:'산학협력 우수기업상',who:BIZ_WHO,body:BIZ_BODY},
+  growth:{name:'산학협력 성장기업상',who:BIZ_WHO,body:GROW_BODY}}};
+const mergeCert=c=>({...CERT0,...c,per:{...c?.per},kinds:Object.fromEntries(Object.keys(AK).map(k=>[k,{...CERT0.kinds[k],...c?.kinds?.[k]}]))});
+let cert=mergeCert({}),draft=structuredClone(cert.kinds),ckCur='faculty_top';
+const kindOpts=sel=>Object.keys(AK).map(k=>`<option value="${k}"${k===sel?' selected':''}>${AK[k]}</option>`).join('');
+$('#awKind').innerHTML=kindOpts('faculty');$('#ckSel').innerHTML=kindOpts(ckCur);
+const clamp=(v,lo,hi,d)=>Number.isFinite(+v)&&v!==''?Math.min(hi,Math.max(lo,+v)):d;
+const keepKind=()=>{draft[ckCur]={name:$('#ckName').value.trim(),who:$('#ckWho').value,body:$('#ckBody').value}};
+const showKind=()=>{const K=draft[ckCur];$('#ckName').value=K.name;$('#ckWho').value=K.who;$('#ckBody').value=K.body};
+$('#ckSel').addEventListener('change',()=>{keepKind();ckCur=$('#ckSel').value;showKind();renderCertPrev()});
+const readCert=()=>{keepKind();return{no:$('#ctNo').value,date:$('#ctDate').value,issuer:$('#ctIssuer').value,title:$('#ctTitle').checked,
+  top:clamp($('#ctTop').value,0,150,CERT0.top),side:clamp($('#ctSide').value,0,60,CERT0.side),scale:clamp($('#ctScale').value,50,200,100),
+  kinds:structuredClone(draft),per:cert.per}};
+function fillCertForm(c){if($('#certForm').contains(document.activeElement))return;
+  $('#ctNo').value=c.no;$('#ctDate').value=c.date;$('#ctIssuer').value=c.issuer;$('#ctTitle').checked=!!c.title;
+  $('#ctTop').value=c.top;$('#ctSide').value=c.side;$('#ctScale').value=c.scale;draft=structuredClone(c.kinds);showKind()}
+async function loadCert(){cert=mergeCert(await rpc('pd_admin_cert'));fillCertForm(cert)}
+// numbering follows the award order in AK (최우수교원 first), then name
+const awardees=()=>rows.flatMap(people).filter(p=>p.award&&p.status!=='cancelled')
+  .sort((a,b)=>Object.keys(AK).indexOf(kindOf(a))-Object.keys(AK).indexOf(kindOf(b))||String(a.name).localeCompare(String(b.name),'ko'));
+// {성명} is wrapped in \u0001..\u0002 inside 수상자 표기 so it can be printed larger
+const fillT=(t,p,k,c,mark)=>String(t||'').replace(/\{(기관|성명|직위|부서|상)\}/g,(m,x)=>x==='성명'&&mark?'\u0001'+(p.name||'')+'\u0002':({기관:p.org,성명:p.name,직위:p.position,부서:p.rep?p.dept:'',상:c.kinds[k].name}[x]||'')).replace(/^[ \t]+|[ \t]+$/gm,'').trim();
+// each 수상자 표기 line is spread edge to edge like the printed 상장: a one-word line letter by letter ("명 지 전 문 대 학"),
+// otherwise word by word with the name letter by letter ("조교수  정  영"); "(주)" stays one piece
+const glyphs=s=>s.match(/\([^)]*\)|\S/gu)||[];
+const whoHtml=text=>text.split('\n').filter(l=>l.trim()).map(l=>{
+  const parts=l.split(/(\u0001[^\u0002]*\u0002)/).flatMap(x=>x.startsWith('\u0001')?[{nm:x.slice(1,-1)}]:x.trim().split(/\s+/).filter(Boolean));
+  const t=parts.length===1&&typeof parts[0]==='string'?glyphs(parts[0])
+    :parts.flatMap(x=>typeof x==='string'?[x]:/[\s,]/.test(x.nm)?[x]:glyphs(x.nm).map(g=>({nm:g})));
+  return `<div class="l">${t.map(x=>typeof x==='string'?`<span>${esc(x)}</span>`:`<span class="nm">${esc(x.nm)}</span>`).join('')}</div>`}).join('');
+const CCSS=`.cert{width:210mm;height:297mm;box-sizing:border-box;background:#fff;color:#000;font-family:"궁서",Gungsuh,GungsuhChe,"Nanum Myeongjo",Batang,serif;display:flex;flex-direction:column;overflow:hidden;line-height:1.5}
+.cert .c-no{font-size:.85em}.cert .c-t{text-align:center;font-size:2.5em;letter-spacing:1.4em;padding-left:1.4em;margin-top:15mm;line-height:1}
+.cert .c-an{font-size:1.3em;margin-top:17mm;padding-left:2mm}
+.cert .c-who{align-self:flex-end;width:62mm;margin-top:9mm;font-size:1.05em;line-height:1.55}.cert .c-who .l{display:flex;justify-content:space-between;align-items:baseline}
+.cert .c-who .nm{font-size:1.45em}.cert .c-bd{margin:15mm 0 0;font-size:1.12em;line-height:2.45;text-indent:1em;text-align:justify;word-break:break-all}
+.cert .c-dt{text-align:center;font-size:1.15em;margin-top:18mm;word-spacing:.25em}
+.cert .c-is{text-align:center;font-size:1.95em;margin-top:20mm;letter-spacing:.6em;padding-left:.6em}`;
+document.head.insertAdjacentHTML('beforeend',`<style>${CCSS}.cprev .cert{zoom:.36;box-shadow:0 4px 14px rgba(0,0,0,.14)}</style>`);
+const certNo=(p,i,c)=>c.per?.[p.regNo]?.no||c.no.replace('{번호}',i+1);
+function certHtml(p,i,c){const k=kindOf(p),K=c.kinds[k],o=c.per?.[p.regNo]||{},q={...p,name:o.name||p.name,org:o.org||p.org};
+  return `<div class="cert" style="padding:${c.top}mm ${c.side}mm 0;font-size:${c.scale*.14}pt"><div class="c-no">${esc(certNo(p,i,c))}</div>${c.title?'<div class="c-t">상장</div>':''}
+<div class="c-an">${esc(K.name)}</div><div class="c-who">${whoHtml(fillT(K.who,q,k,c,true))}</div><p class="c-bd">${esc(fillT(K.body,q,k,c)).replace(/\n/g,'<br>')}</p><div class="c-dt">${esc(c.date)}</div><div class="c-is">${esc(c.issuer)}</div></div>`}
+const CSAMPLE=[{type:'faculty',name:'이준호',org:'컴퓨터공학과',position:'조교수',regNo:'MJC27-005',rep:true,award:true,awardKind:'faculty_top'},
+  {type:'premium',name:'홍길동',org:'(주)미래테크',position:'대표이사',regNo:'MJC27-001',rep:true,award:true,awardKind:'industry'}];
+const renderCertPrev=()=>{const L=awardees(),c=readCert();
+  $('#cprev').innerHTML=(L.length?L.slice(0,2):CSAMPLE).map((p,i)=>certHtml(p,i,c)).join('')+`<span class="more">${L.length?`미리보기는 앞의 ${Math.min(2,L.length)}매입니다. 총 ${L.length}매.`:'견본 수상자입니다. 수상자를 등록하면 실제 상장으로 바뀝니다.'}</span>`};
+function renderAwards(){const L=awardees();
+  if(document.activeElement?.closest?.('#awList'))return;  // don't wipe a cell being typed in
+  const inp=(p,f,ph)=>`<input type="text" data-per="${esc(p.regNo)}" data-f="${f}" value="${esc(cert.per?.[p.regNo]?.[f]||'')}" placeholder="${esc(ph)}" maxlength="60" aria-label="${f}" style="min-height:36px;padding:6px 8px;font-size:14px">`;
+  $('#awList').innerHTML=L.length?L.map((p,i)=>`<tr><td class="num">${i+1}</td><td>${esc(cert.kinds[kindOf(p)].name)}</td><td>${esc(p.name)}<br><span class="help">${esc([p.org,p.position].filter(Boolean).join(' · '))} · ${esc(p.regNo)}</span></td>
+    <td>${inp(p,'no',cert.no.replace('{번호}',i+1))}</td><td>${inp(p,'name',p.name)}</td><td>${inp(p,'org',p.org)}</td>
+    <td><button class="btn" type="button" data-unaward="${esc(p.rep?p.regNo:p.repNo)}" data-person="${esc(p.regNo)}" style="min-height:32px;padding:0 10px;font-size:13px">수상자에서 빼기</button></td></tr>`).join('')
+    :'<tr><td colspan="7">아직 수상자가 없습니다. 위에서 접수자를 찾아 등록하세요.</td></tr>';
+  $('#awPeople').innerHTML=rows.flatMap(people).filter(p=>p.status!=='cancelled'&&!p.award).map(p=>`<option value="${esc(p.regNo+' '+p.name+' · '+p.org)}"></option>`).join('');
+  renderCertPrev()}
+$('#awList').addEventListener('change',async e=>{const el=e.target.closest('[data-per]');if(!el)return;
+  const per=structuredClone(cert.per||{}),o=per[el.dataset.per]={...per[el.dataset.per]},v=el.value.trim();
+  if(v)o[el.dataset.f]=v;else delete o[el.dataset.f];if(!Object.keys(o).length)delete per[el.dataset.per];
+  try{cert=mergeCert(await rpc('pd_admin_set_cert',{p:{...cert,per}}));$('#awMsg').textContent=`${el.dataset.per} 상장 표기를 저장했습니다.`;renderCertPrev()}
+  catch(err){$('#awMsg').textContent=errMsg(err)}});
+$('#awList').addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('#awList'))setTimeout(renderAwards)});
+async function setAward(reg,person,kind,msg){
+  try{const r=await rpc('pd_admin_set',{p_reg:reg,patch:{award:!!kind,kind:kind||null,person}});rows=rows.map(x=>x.regNo===r.regNo?r:x);renderAdmin();return true}
+  catch(err){msg.textContent=errMsg(err);return false}}
+const findPerson=v=>{const no=String(v).trim().split(/\s/)[0].toUpperCase();return rows.flatMap(people).find(p=>p.regNo===no)};
+$('#awWho').addEventListener('change',()=>{const p=findPerson($('#awWho').value);if(p)$('#awKind').value=defKind(p)});
+$('#awForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#awMsg'),p=findPerson($('#awWho').value);
+  if(!p||p.status==='cancelled'){m.textContent='목록에서 접수자를 골라 주세요. 접수번호로도 찾을 수 있습니다.';return}
+  if(await setAward(p.rep?p.regNo:p.repNo,p.regNo,$('#awKind').value,m)){m.textContent=`${p.name} 님을 ${cert.kinds[$('#awKind').value].name} 수상자로 등록했습니다.`;$('#awWho').value=''}});
+$('#awList').addEventListener('click',async e=>{const b=e.target.closest('[data-unaward]');if(!b)return;b.disabled=true;
+  if(await setAward(b.dataset.unaward,b.dataset.person,'',$('#awMsg')))$('#awMsg').textContent=`${b.dataset.person} 수상자에서 뺐습니다.`;else b.disabled=false});
+$('#certForm').addEventListener('input',renderCertPrev);
+$('#certForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#ctMsg'),c=readCert();
+  if(Object.values(c.kinds).some(k=>!k.name)){m.textContent='상 이름을 비워 둘 수 없습니다.';return}
+  $('#ctSave').disabled=true;m.textContent='저장 중입니다…';
+  try{cert=mergeCert(await rpc('pd_admin_set_cert',{p:c}));document.activeElement.blur();fillCertForm(cert);renderAwards();m.textContent='상장 서식을 저장했습니다.'}
+  catch(err){m.textContent=errMsg(err)}finally{$('#ctSave').disabled=false}});
+$('#ctReset').onclick=()=>{document.activeElement.blur();fillCertForm(mergeCert({per:cert.per}));renderCertPrev();$('#ctMsg').textContent='기본 서식을 채웠습니다. 저장해야 반영됩니다.'};
+function certFile(L,c){
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 상장 (${L.length}매)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
+.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
+.cert{margin:10mm auto;break-after:page}${CCSS}@media print{body{background:#fff}.bar{display:none}.cert{margin:0}}</style></head><body>
+<div class="bar"><button onclick="print()">인쇄</button><span>상장 ${L.length}매 · 상장 용지를 넣고 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요. 처음에는 일반 A4에 한 장 시험 인쇄해 용지와 겹쳐 보세요.</span></div>
+${L.map((p,i)=>certHtml(p,i,c)).join('')}</body></html>`}
+$('#cdl').onclick=()=>{const L=awardees();if(!L.length){$('#cmsg').textContent='등록된 수상자가 없습니다.';return}
+  download(`PARTNERS_DAY_2027_상장_${L.length}매.html`,certFile(L,readCert()),'text/html;charset=utf-8');$('#cmsg').textContent=`${L.length}매를 내려받았습니다.`};
+$('#cfull').onclick=()=>{const L=awardees();
+  const w=window.open(URL.createObjectURL(new Blob([certFile(L.length?L:CSAMPLE,readCert())],{type:'text/html;charset=utf-8'})),'_blank');
+  if(!w)$('#cmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
+fillCertForm(cert);
 
 /* admin login (?admin) */
 const wantAdmin=new URLSearchParams(location.search).has('admin');
