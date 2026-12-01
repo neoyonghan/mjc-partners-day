@@ -8,16 +8,17 @@ const html = (fs.existsSync('page.b64')
 require('./test.js')(html);  // stops the build when the 식순/상장 text logic breaks
 fs.writeFileSync('public/index.html', html);
 
-// admin-only page made from the same source: admin panel first, form only after login
+// admin-only page made from the same source: only the admin panel shows. The sign-up parts stay in the DOM
+// (hidden) because the shared script binds to their elements; 대리 등록 happens on the sign-up page instead.
 const ADMIN = [
   ['<title>PARTNERS DAY 2027 사전 접수</title>', '<title>PARTNERS DAY 2027 관리자</title>'],
+  ['<div class="seatbar">', '<div class="seatbar" hidden>'],
   ['<header class="hero band">', '<header class="hero band" hidden>'],
   ['<main class="main band" id="apply">', '<main class="main band" id="apply" hidden>'],
   ['<h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2>', '<h2>PARTNERS DAY 2027 관리자</h2>'],
-  ['<h2>참가 신청서</h2>', '<h2>대리 등록 신청서</h2>'],
-  ['이 상태에서 위 신청서를 쓰면', '이 상태에서 아래 신청서를 쓰면'],
-  ["const wantAdmin=new URLSearchParams(location.search).has('admin');", "const wantAdmin=true;$('#apply').before($('#admin'));"],
-  ["$('#logout').hidden=!isAdmin;", "$('#logout').hidden=!isAdmin;$('#apply').hidden=!isAdmin;"],
+  ['이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.', '대리 등록은 사전 접수 페이지에서 이 계정으로 로그인한 채 신청서를 쓰면 됩니다 (기간 · 정원과 관계없이 등록).'],
+  ['.anav{position:sticky;top:46px', '.anav{position:sticky;top:0'],
+  ["const wantAdmin=new URLSearchParams(location.search).has('admin');", 'const wantAdmin=true;'],
   ["location.href=location.pathname+'?admin'", 'location.reload()'],
 ];
 let admin = html;
