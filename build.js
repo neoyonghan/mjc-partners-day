@@ -5,6 +5,7 @@ fs.mkdirSync('public', { recursive: true });
 const html = (fs.existsSync('page.b64')
   ? zlib.gunzipSync(Buffer.from(fs.readFileSync('page.b64', 'utf8').trim(), 'base64'))
   : fs.readFileSync('index.html')).toString('utf8');
+require('./test.js')(html);  // stops the build when the 식순/상장 text logic breaks
 fs.writeFileSync('public/index.html', html);
 
 // admin-only page made from the same source: admin panel first, form only after login

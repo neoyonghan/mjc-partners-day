@@ -6,7 +6,6 @@
 <title>PARTNERS DAY 2027 사전 접수</title>
 <link rel="icon" type="image/png" href="assets/mjc-symbol.png">
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url(PretendardVariable.woff2) format("woff2-variations"),url(PretendardVariable.woff2) format("woff2")}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
@@ -85,7 +84,7 @@ legend+*{clear:both}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 label.f,div.f{display:grid;align-content:start;gap:8px;font-weight:600;font-size:16px}
 .req::after{content:" *";color:var(--coral)}
-input[type=text],input[type=tel],input[type=email],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #ddcfb6;border-radius:10px;padding:12px 14px;min-height:50px;transition:border-color .15s}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #ddcfb6;border-radius:10px;padding:12px 14px;min-height:50px;transition:border-color .15s}
 input:hover,select:hover,textarea:hover{border-color:#c4ae88}
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--royal) 45%,transparent);outline-offset:2px;border-color:var(--royal)}
@@ -172,7 +171,11 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
 #periodForm{display:block}.prow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end}@media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr)}}
 input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #ddcfb6;border-radius:10px;padding:10px 12px;min-height:50px}
-.tools input{max-width:280px}
+.tools input{max-width:280px}.tools select{width:auto}
+.anav{position:sticky;top:46px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:10px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.anav a{font-size:14px;font-weight:600;color:var(--royal-ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--card)}
+.anav a:hover{border-color:var(--royal);background:var(--royal-soft)}
+#adminBody [id^=pn],#periodForm{scroll-margin-top:110px}
 table.list{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
 table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 table.list th{font-size:13px;color:var(--mute);white-space:nowrap}
@@ -213,7 +216,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="brand"><img class="sym" src="assets/mjc-symbol.png" alt=""><img class="wm" src="assets/mjc-wordmark.png" alt="명지전문대학 MYONGJI COLLEGE"></div>
       <span class="tag">명지전문대학 산학협력단 · 전문대학 혁신지원사업 · 앵커사업 성과 확산</span>
       <h1>MJC 산학협력 <span class="gold num">PARTNERS DAY 2027</span></h1>
-      <p class="sub">함께 만든 성과를 나누고, 다음 협력을 엽니다</p>
+      <p class="sub">함께 만든 성과를 나누고 다음 협력을 엽니다</p>
       <p class="desc">한 해 동안 가족회사 · ICC협의회 · 교직원과 함께 쌓아 온 혁신지원사업과 앵커사업의 성과를 한자리에서 나눕니다. 소중한 파트너 여러분을 <b>PARTNERS DAY 2027 성과공유회</b>에 정중히 초대합니다.</p>
       <dl class="facts">
         <div><dt>일시</dt><dd><span class="num">2027. 1. 28.</span> (목) <span class="num">10:00 ~ 14:30</span><small>09:30 등록 시작</small></dd></div>
@@ -366,7 +369,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
             <p class="err">촬영 동의가 필요합니다. 어려우시면 요청사항에 적어 주세요.</p>
           </div>
           <div id="w-agree3">
-            <label class="check"><input type="checkbox" class="ag" id="agreePrize"><span class="req">[필수] 접수번호가 경품 추첨 번호로 쓰이며, 현장 참석자만 추첨 대상이라는 안내를 확인했습니다. (5만 원 초과 경품은 제세공과금이 발생할 수 있습니다)</span></label>
+            <label class="check"><input type="checkbox" class="ag" id="agreePrize"><span class="req">[필수] 접수번호가 경품 추첨 번호로 쓰이며 현장 참석자만 추첨 대상이라는 안내를 확인했습니다. (5만 원 초과 경품은 제세공과금이 발생할 수 있습니다)</span></label>
             <p class="err">경품 추첨 안내 확인이 필요합니다.</p>
           </div>
           <label class="check"><input type="checkbox" class="ag" id="agreeMkt"><span>[선택] 산학협력단 소식, ICC협의회 및 산학공동과제 안내 수신에 동의합니다.</span></label>
@@ -381,14 +384,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="panel">
         <h3>프로그램 (안)</h3>
         <ol class="sched" id="sched"></ol>
-        <p class="note">세부 시간과 연사는 확정 후 안내드립니다. 우수교원 · 우수 산업체는 대학 산학협력 실적을 바탕으로 선정하며, 수상자께는 개별 연락드립니다.</p>
+        <p class="note">세부 시간과 연사는 확정 후 안내드립니다. 우수교원 · 우수 산업체는 대학 산학협력 실적을 바탕으로 선정하며 수상자께는 개별 연락드립니다.</p>
       </div>
       <div class="panel">
         <h3>오시는 길 · 주차 · 중식</h3>
         <p><b>호텔 나루 서울 엠갤러리 2층 나루 볼룸</b><br>서울 마포구 마포대로 8</p>
         <p>지하철 5호선 <b>마포역 4번 출구</b> 도보 약 3분</p>
         <p>차량번호를 사전 등록하신 분께 행사 시간 내 주차를 지원합니다. 주차 공간이 한정되어 있으니 가급적 대중교통을 이용해 주세요.</p>
-        <p>사전 신청자 전원에게 호텔 중식과 기념품을 드리며, 폐회 때 접수번호로 경품을 추첨합니다.</p>
+        <p>사전 신청자 전원에게 호텔 중식과 기념품을 드리며 폐회 때 접수번호로 경품을 추첨합니다.</p>
       </div>
       <div class="panel">
         <h3>문의</h3>
@@ -408,6 +411,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <span class="help" id="loginMsg" aria-live="polite"></span>
     </form>
     <div id="adminBody" hidden>
+    <nav class="anav" aria-label="관리 메뉴"><a href="#pnList">접수 목록</a><a href="#periodForm">기간 · 정원</a><a href="#pnBadge">명찰</a><a href="#pnAward">시상 · 상장</a><a href="#pnProg">식순지</a><a href="#pnDraw">경품 추첨</a></nav>
     <p class="help" id="adminWho"></p>
     <div class="stats" id="stats"></div>
     <div class="tools">
@@ -421,7 +425,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <form class="panel" id="periodForm" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>사전 접수 기간</h3>
-      <p class="help" style="margin:0 0 12px">날짜는 한국 시간 기준입니다. 시작일 0시부터 마감일 밤 12시까지 접수 · 수정을 받고, 온라인 취소는 취소 마감일 밤 12시까지 받습니다. 저장하면 신청 페이지 안내 문구와 서버 접수 제한이 바로 바뀝니다.</p>
+      <p class="help" style="margin:0 0 12px">날짜는 한국 시간 기준입니다. 시작일 0시부터 마감일 밤 12시까지 접수 · 수정을 받고 온라인 취소는 취소 마감일 밤 12시까지 받습니다. 저장하면 신청 페이지 안내 문구와 서버 접수 제한이 바로 바뀝니다.</p>
       <div class="prow">
         <label class="f"><span>접수 시작일</span><input type="date" id="pdOpen" required></label>
         <label class="f"><span>접수 · 수정 마감일</span><input type="date" id="pdClose" required></label>
@@ -440,9 +444,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </div>
       <p class="help" id="cpMsg" aria-live="polite" style="margin:10px 0 0"></p>
     </form>
-    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+    <div class="panel" id="pnBadge" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>명찰 제작</h3>
-      <p class="help" style="margin:0 0 12px">대표 신청자와 동반자를 한 사람씩 명찰로 만듭니다. 취소자와 대기자는 빼고, 구분 순서 · 이름 가나다순으로 A4 한 장에 8매(가로형 90×60mm)씩 배치하며 접수번호 QR을 넣습니다. 위의 검색 · 필터를 따르므로 추가 접수자만 따로 뽑을 수 있습니다. 내려받은 파일을 브라우저로 열고 '인쇄'를 누르세요.</p>
+      <p class="help" style="margin:0 0 12px">대표 신청자와 동반자를 한 사람씩 명찰로 만듭니다. 취소자와 대기자는 빼고 구분 순서 · 이름 가나다순으로 A4 한 장에 8매(가로형 90×60mm)씩 배치하며 접수번호 QR을 넣습니다. 위의 검색 · 필터를 따르므로 추가 접수자만 따로 뽑을 수 있습니다. 내려받은 파일을 브라우저로 열고 '인쇄'를 누르세요.</p>
       <div class="tools">
         <button class="btn pri" id="bdl" type="button">명찰 인쇄 파일 내려받기</button>
         <button class="btn" id="bcp" type="button">명찰 데이터 복사 (업체 의뢰용)</button>
@@ -455,9 +459,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       </div>
       <div class="bprev" id="bprev"></div>
     </div>
-    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+    <div class="panel" id="pnAward" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>시상 · 상장</h3>
-      <p class="help" style="margin:0 0 12px">접수자를 골라 상 종류와 함께 수상자로 등록합니다. 아래 접수 목록 표의 '시상' 칸에서도 바꿀 수 있고, 수상자 명찰에는 ★ 시상 대상이 찍힙니다. 아직 접수하지 않은 수상자는 위 신청서로 먼저 대리 등록하세요.</p>
+      <p class="help" style="margin:0 0 12px">접수자를 골라 상 종류와 함께 수상자로 등록합니다. 아래 접수 목록 표의 '시상' 칸에서도 바꿀 수 있고 수상자 명찰에는 ★ 시상 대상이 찍힙니다. 아직 접수하지 않은 수상자는 위 신청서로 먼저 대리 등록하세요.</p>
       <form id="awForm" class="tools" style="display:flex">
         <input type="text" id="awWho" list="awPeople" placeholder="접수번호 또는 이름으로 찾기" aria-label="수상자" autocomplete="off"><datalist id="awPeople"></datalist>
         <select id="awKind" aria-label="상 종류" style="width:auto"></select>
@@ -489,10 +493,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <p class="help" style="margin:0">문구에 쓸 수 있는 칸: {기관} {성명} {직위} {부서} {상}. 수상자 표기의 {성명}은 크게 찍힙니다. 번호 형식의 {번호}는 위 수상자 목록 순서입니다. 새 용지는 일반 A4에 한 장 시험 인쇄해 용지와 겹쳐 본 뒤 여백을 맞추세요.</p>
         <div class="tools" style="margin:0"><button class="btn pri" type="submit" id="ctSave">상장 서식 저장</button><button class="btn" type="button" id="ctReset">기본 서식으로 되돌리기</button><span class="help" id="ctMsg" aria-live="polite"></span></div>
       </form>
-      <div class="tools" style="margin-top:14px"><button class="btn pri" id="cdl" type="button">상장 인쇄 파일 내려받기</button><button class="btn" id="cfull" type="button">A4 인쇄 미리보기</button><span class="help" id="cmsg"></span></div>
+      <div class="tools" style="margin-top:14px"><button class="btn" id="cdl" type="button">상장 인쇄 파일 내려받기</button><button class="btn" id="cfull" type="button">A4 인쇄 미리보기</button><span class="help" id="cmsg"></span></div>
       <div class="bprev cprev" id="cprev"></div>
     </div>
-    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+    <div class="panel" id="pnProg" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>식순 · 식순지</h3>
       <p class="help" style="margin:0 0 12px">식순을 고치고 저장하면 신청 페이지의 '프로그램 (안)'도 함께 바뀝니다. 식순지는 A4 한 장으로 인쇄합니다.</p>
       <form id="pgForm" style="display:grid;gap:14px">
@@ -510,12 +514,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <label class="f"><span>아래쪽 문구</span><input type="text" id="pg-host" maxlength="120"></label>
         <div class="tools" style="margin:0"><button class="btn pri" type="submit" id="pgSave">식순 저장</button><button class="btn" type="button" id="pgReset">처음 식순으로 되돌리기</button><span class="help" id="pgMsg" aria-live="polite"></span></div>
       </form>
-      <div class="tools" style="margin-top:14px"><button class="btn pri" id="pdl" type="button">식순지 인쇄 파일 내려받기</button><button class="btn" id="pfull" type="button">A4 인쇄 미리보기</button><span class="help" id="pmsg"></span></div>
+      <div class="tools" style="margin-top:14px"><button class="btn" id="pdl" type="button">식순지 인쇄 파일 내려받기</button><button class="btn" id="pfull" type="button">A4 인쇄 미리보기</button><span class="help" id="pmsg"></span></div>
       <div class="bprev pprev" id="pprev"></div>
     </div>
-    <div class="panel" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+    <div class="panel" id="pnDraw" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
-      <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고, 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
+      <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
       <form id="prizeForm" style="display:grid;gap:8px;margin:0 0 14px">
         <label class="f" for="prizeTxt"><span>경품 목록 <span class="help">한 줄에 하나씩 '경품 이름 수량' (추첨 순서대로, 최대 50개)</span></span></label>
         <textarea id="prizeTxt" rows="5" placeholder="아이패드 미니 1&#10;에어팟 프로 2&#10;스타벅스 기프티콘 10"></textarea>
@@ -524,7 +528,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="tools"><button class="btn pri" id="drawOpen" type="button">추첨 화면 열기 (전체 화면)</button><span class="help" id="drawMsg" aria-live="polite"></span></div>
       <ol id="drawList"></ol>
     </div>
-    <div class="scroll">
+    <div class="scroll" id="pnList">
       <table class="list stack" id="tbl"><thead><tr><th>접수번호</th><th>구분</th><th>성명</th><th>소속 · 직위</th><th>연락처</th><th>중식</th><th>차량</th><th>시상</th><th>상태</th><th>추첨</th><th>관리</th></tr></thead><tbody></tbody></table>
     </div>
     </div>
@@ -596,7 +600,7 @@ function compRow(c={}){
   <label><span>휴대전화 (선택)</span><input type="tel" class="c-phone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000"></label>
   <label><span>중식</span><select class="c-lunch"><option value="yes">참여</option><option value="no">불참</option></select></label>
   <label style="grid-column:1/-1"><span>식이 제한 · 알레르기</span><input type="text" class="c-diet" maxlength="60"></label>
-  <p class="err" style="grid-column:1/-1">동반자 성명과 직위를 입력하고, 휴대전화는 형식을 확인해 주세요.</p>`;
+  <p class="err" style="grid-column:1/-1">동반자 성명과 직위를 입력하고 휴대전화는 형식을 확인해 주세요.</p>`;
   d.querySelector('.c-name').value=c.name||'';d.querySelector('.c-pos').value=c.position||'';d.querySelector('.c-phone').value=c.phone||'';
   d.querySelector('.c-lunch').value=c.lunch===false?'no':'yes';d.querySelector('.c-diet').value=c.diet||'';
   d.querySelector('.x').onclick=()=>{d.remove();compSync()};
@@ -673,7 +677,7 @@ const ERR={PD_BEFORE:'사전 접수는 2026년 12월 20일(일) 0시에 시작�
  PD_CANCELLED:'취소된 접수입니다. 새로 신청해 주세요.',PD_EDIT_CLOSED:'접수 마감(1월 20일) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.',
  PD_CANCEL_CLOSED:'행사 전날까지만 온라인 취소가 가능합니다. 산학협력단에 문의해 주세요.',PD_RATE:'요청이 너무 잦습니다. 10분 뒤 다시 시도해 주세요.',
  PD_FORBIDDEN:'관리자 권한이 없습니다.','PD_INVALID:samePhone':'대표자와 동반자의 휴대전화 번호가 겹칩니다.','PD_INVALID:track':'산업체 ↔ 대학(교직원 · 학생) 간 구분 변경은 할 수 없습니다.','PD_INVALID:liaison':'연계 교수 또는 학과를 입력해 주세요.','PD_INVALID:caps':'정원은 0~2000 사이 숫자로 입력해 주세요.','PD_INVALID:prizes':'경품 이름(60자 이내)과 수량(1~1000)을 확인해 주세요.','PD_INVALID:prizeWon':'이미 당첨된 수량보다 적게 줄일 수 없습니다. 추첨 기록을 먼저 지워 주세요.','PD_INVALID:prizeDup':'같은 이름의 경품이 두 줄 있습니다.','PD_INVALID:awardKind':'상 종류를 골라 주세요.','PD_INVALID:cert':'상장 서식이 너무 깁니다. 문구를 줄여 주세요.','PD_INVALID:program':'식순은 40줄까지, 전체 2만 자 이내로 입력해 주세요.'};
-ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고, 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
+ERR['PD_INVALID:period']='기간이 올바르지 않습니다. 시작일은 마감일보다 앞서고 취소 마감일은 접수 마감일과 같거나 뒤여야 합니다.';
 function periodText(){
   ERR.PD_BEFORE=`사전 접수는 ${fmtLong(OPEN)} 0시에 시작됩니다.`;
   ERR.PD_EDIT_CLOSED=`접수 마감(${fmtMD(lastDay(CLOSE))}) 이후에는 수정할 수 없습니다. 산학협력단에 문의해 주세요.`;
@@ -882,10 +886,20 @@ function csv(){
 }
 // artifact viewer blocks <a download>; save through the downloads capability there
 const dlCap=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
-async function download(name,data,type){const d=await dlCap;if(d){try{await d.save({filename:name,data:new Blob([data],{type})})}catch(e){if(e?.code!=='declined')$('#adminMsg').textContent='파일을 저장하지 못했습니다. CSV 복사를 이용해 주세요.'}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+// true once the file is handed over, false when the viewer declined or it failed, so callers never claim a save that didn't happen
+async function download(name,data,type){const d=await dlCap;if(d){try{await d.save({filename:name,data:new Blob([data],{type})});return true}catch(e){return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true}
+const NOT_SAVED='파일을 저장하지 않았습니다. 다시 누르거나 저장 확인 창에서 허용해 주세요.';
+// shared shell of the downloadable print files (명찰, 상장, 식순지): print bar + page CSS
+const PRETENDARD='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">';
+const printFile=(title,head,css,note,body)=>`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${title}</title>
+${head}<style>body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
+.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
+${css}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{background:#fff}.bar{display:none}.pg,.cert,.sheet{margin:0}}</style></head><body>
+<div class="bar"><button onclick="print()">인쇄</button><span>${note}</span></div>
+${body}</body></html>`;
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('#adminMsg').textContent='복사했습니다. 엑셀에 붙여 넣으세요.'}catch(e){$('#adminMsg').textContent='복사가 막혀 있습니다.'}};
-$('#dl').onclick=()=>{download('PARTNERS_DAY_2027_사전접수.csv',csv(),'text/csv;charset=utf-8');$('#adminMsg').textContent=''};
+$('#dl').onclick=async()=>{$('#adminMsg').textContent=await download('PARTNERS_DAY_2027_사전접수.csv',csv(),'text/csv;charset=utf-8')?'':NOT_SAVED+' CSV 복사도 쓸 수 있습니다.'};
 
 /* name badges */
 const BCSS=`.bdg{width:90mm;height:60mm;background:#fff;color:#0f2342;display:grid;grid-template-rows:10mm 1fr 9mm;overflow:hidden;font-family:"Pretendard Variable",Pretendard,sans-serif;border:.2mm dashed #b9c0d6;box-sizing:border-box;word-break:keep-all}
@@ -941,17 +955,13 @@ $('#bfull').onclick=()=>{const L=badgeList(),S=bview==='sample'||!L.length?SAMPL
   if(!w)$('#bmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
 function sheetFile(L){
   const pages=[];for(let i=0;i<L.length;i+=8)pages.push(L.slice(i,i+8));
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 명찰 (${L.length}매)</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
-.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
-.pg{width:210mm;height:297mm;margin:10mm auto;background:#fff;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:60mm;justify-content:center;align-content:center;gap:4mm 6mm;break-after:page;box-sizing:border-box}
-${BCSS}@media print{body{background:#fff}.bar{display:none}.pg{margin:0}}</style></head><body>
-<div class="bar"><button onclick="print()">인쇄</button><span>A4 ${pages.length}장 · ${L.length}매 · 프린터 설정에서 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요.</span></div>
-${pages.map(p=>`<div class="pg">${p.map(badge).join('')}</div>`).join('')}</body></html>`;
+  return printFile(`PARTNERS DAY 2027 명찰 (${L.length}매)`,PRETENDARD,
+    `@page{size:A4;margin:0}.pg{width:210mm;height:297mm;margin:10mm auto;background:#fff;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:60mm;justify-content:center;align-content:center;gap:4mm 6mm;break-after:page;box-sizing:border-box}${BCSS}`,
+    `A4 ${pages.length}장 · ${L.length}매 · 프린터 설정에서 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요.`,
+    pages.map(p=>`<div class="pg">${p.map(badge).join('')}</div>`).join(''));
 }
-$('#bdl').onclick=()=>{const L=badgeList();if(!L.length){$('#bmsg').textContent='출력할 접수자가 없습니다.';return}
-  download(`PARTNERS_DAY_2027_명찰_${L.length}매.html`,sheetFile(L),'text/html;charset=utf-8');$('#bmsg').textContent=`${L.length}매를 내려받았습니다.`};
+$('#bdl').onclick=async()=>{const L=badgeList();if(!L.length){$('#bmsg').textContent='출력할 접수자가 없습니다.';return}
+  $('#bmsg').textContent=await download(`PARTNERS_DAY_2027_명찰_${L.length}매.html`,sheetFile(L),'text/html;charset=utf-8')?`${L.length}매를 내려받았습니다.`:NOT_SAVED};
 $('#bcp').onclick=async()=>{const L=badgeList();
   const t=['구분\t성명\t소속\t직위\t시상\t접수번호',...L.map(p=>[TYPES[p.type]||'',p.name,isSt(p.type)?'명지전문대학 '+p.org:p.org,[p.rep?p.dept:'',p.position].filter(Boolean).join(' · '),p.award?'시상 대상':'',p.regNo].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(t);$('#bmsg').textContent=`${L.length}명분을 복사했습니다. 엑셀에 붙여 넣으면 표로 들어갑니다.`}catch(e){$('#bmsg').textContent='복사가 막혀 있습니다.'}};
@@ -1015,7 +1025,7 @@ const renderCertPrev=()=>{const L=awardees(),c=readCert();
   $('#cprev').innerHTML=(L.length?L.slice(0,2):CSAMPLE).map((p,i)=>certHtml(p,i,c)).join('')+`<span class="more">${L.length?`미리보기는 앞의 ${Math.min(2,L.length)}매입니다. 총 ${L.length}매.`:'견본 수상자입니다. 수상자를 등록하면 실제 상장으로 바뀝니다.'}</span>`};
 function renderAwards(){const L=awardees();
   if(document.activeElement?.closest?.('#awList'))return;  // don't wipe a cell being typed in
-  const inp=(p,f,ph)=>`<input type="text" data-per="${esc(p.regNo)}" data-f="${f}" value="${esc(cert.per?.[p.regNo]?.[f]||'')}" placeholder="${esc(ph)}" maxlength="60" aria-label="${f}" style="min-height:36px;padding:6px 8px;font-size:14px">`;
+  const inp=(p,f,ph)=>`<input type="text" data-per="${esc(p.regNo)}" data-f="${f}" value="${esc(cert.per?.[p.regNo]?.[f]||'')}" placeholder="${esc(ph)}" maxlength="60" aria-label="${esc(p.name)} ${{no:'상장 번호',name:'상장에 쓸 이름',org:'상장에 쓸 기관'}[f]}" style="min-height:36px;padding:6px 8px;font-size:14px">`;
   $('#awList').innerHTML=L.length?L.map((p,i)=>`<tr><td class="num">${i+1}</td><td>${esc(cert.kinds[kindOf(p)].name)}</td><td>${esc(p.name)}<br><span class="help">${esc([p.org,p.position].filter(Boolean).join(' · '))} · ${esc(p.regNo)}</span></td>
     <td>${inp(p,'no',cert.no.replace('{번호}',i+1))}</td><td>${inp(p,'name',p.name)}</td><td>${inp(p,'org',p.org)}</td>
     <td><button class="btn" type="button" data-unaward="${esc(p.rep?p.regNo:p.repNo)}" data-person="${esc(p.regNo)}" style="min-height:32px;padding:0 10px;font-size:13px">수상자에서 빼기</button></td></tr>`).join('')
@@ -1023,18 +1033,22 @@ function renderAwards(){const L=awardees();
   $('#awPeople').innerHTML=rows.flatMap(people).filter(p=>p.status!=='cancelled'&&!p.award).map(p=>`<option value="${esc(p.regNo+' '+p.name+' · '+p.org)}"></option>`).join('');
   renderCertPrev()}
 $('#awList').addEventListener('change',async e=>{const el=e.target.closest('[data-per]');if(!el)return;
-  const per=structuredClone(cert.per||{}),o=per[el.dataset.per]={...per[el.dataset.per]},v=el.value.trim();
-  if(v)o[el.dataset.f]=v;else delete o[el.dataset.f];if(!Object.keys(o).length)delete per[el.dataset.per];
-  try{cert=mergeCert(await rpc('pd_admin_set_cert',{p:{...cert,per}}));$('#awMsg').textContent=`${el.dataset.per} 상장 표기를 저장했습니다.`;renderCertPrev()}
+  const v=el.value.trim();
+  // shortcut: read-modify-write of the whole cert from the client; with 1-2 admins the overlap window is milliseconds, move to a server-side jsonb_set if more admins edit at once
+  try{const cur=mergeCert(await rpc('pd_admin_cert')),per=cur.per,o=per[el.dataset.per]={...per[el.dataset.per]};
+    if(v)o[el.dataset.f]=v;else delete o[el.dataset.f];if(!Object.keys(o).length)delete per[el.dataset.per];
+    cert=mergeCert(await rpc('pd_admin_set_cert',{p:cur}));$('#awMsg').textContent=`${el.dataset.per} 상장 표기를 저장했습니다.`;renderCertPrev()}
   catch(err){$('#awMsg').textContent=errMsg(err)}});
 $('#awList').addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('#awList'))setTimeout(renderAwards)});
 async function setAward(reg,person,kind,msg){
   try{const r=await rpc('pd_admin_set',{p_reg:reg,patch:{award:!!kind,kind:kind||null,person}});rows=rows.map(x=>x.regNo===r.regNo?r:x);renderAdmin();return true}
   catch(err){msg.textContent=errMsg(err);return false}}
-const findPerson=v=>{const no=String(v).trim().split(/\s/)[0].toUpperCase();return rows.flatMap(people).find(p=>p.regNo===no)};
+// a picked list entry or a typed 접수번호; otherwise a typed name, but only when exactly one live registrant has it
+const findPerson=v=>{const s=String(v).trim(),P=rows.flatMap(people),no=s.split(/\s/)[0].toUpperCase(),byName=P.filter(p=>p.status!=='cancelled'&&p.name===s);
+  return P.find(p=>p.regNo===no)||(byName.length===1?byName[0]:undefined)};
 $('#awWho').addEventListener('change',()=>{const p=findPerson($('#awWho').value);if(p)$('#awKind').value=defKind(p)});
 $('#awForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#awMsg'),p=findPerson($('#awWho').value);
-  if(!p||p.status==='cancelled'){m.textContent='목록에서 접수자를 골라 주세요. 접수번호로도 찾을 수 있습니다.';return}
+  if(!p||p.status==='cancelled'){m.textContent='목록에서 접수자를 골라 주세요. 같은 이름이 여럿이면 접수번호로 찾으세요.';return}
   if(await setAward(p.rep?p.regNo:p.repNo,p.regNo,$('#awKind').value,m)){m.textContent=`${p.name} 님을 ${cert.kinds[$('#awKind').value].name} 수상자로 등록했습니다.`;$('#awWho').value=''}});
 $('#awList').addEventListener('click',async e=>{const b=e.target.closest('[data-unaward]');if(!b)return;b.disabled=true;
   if(await setAward(b.dataset.unaward,b.dataset.person,'',$('#awMsg')))$('#awMsg').textContent=`${b.dataset.person} 수상자에서 뺐습니다.`;else b.disabled=false});
@@ -1042,26 +1056,26 @@ $('#certForm').addEventListener('input',renderCertPrev);
 $('#certForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#ctMsg'),c=readCert();
   if(Object.values(c.kinds).some(k=>!k.name)){m.textContent='상 이름을 비워 둘 수 없습니다.';return}
   $('#ctSave').disabled=true;m.textContent='저장 중입니다…';
-  try{cert=mergeCert(await rpc('pd_admin_set_cert',{p:c}));document.activeElement.blur();fillCertForm(cert);renderAwards();m.textContent='상장 서식을 저장했습니다.'}
+  try{c.per=mergeCert(await rpc('pd_admin_cert')).per;  // keep per-awardee entries another admin saved meanwhile
+    cert=mergeCert(await rpc('pd_admin_set_cert',{p:c}));document.activeElement.blur();fillCertForm(cert);renderAwards();m.textContent='상장 서식을 저장했습니다.'}
   catch(err){m.textContent=errMsg(err)}finally{$('#ctSave').disabled=false}});
 $('#ctReset').onclick=()=>{document.activeElement.blur();fillCertForm(mergeCert({per:cert.per}));renderCertPrev();$('#ctMsg').textContent='기본 서식을 채웠습니다. 저장해야 반영됩니다.'};
-function certFile(L,c){
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 상장 (${L.length}매)</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">
-<style>@page{size:A4;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
-.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
-.cert{margin:10mm auto;break-after:page}${CCSS}@media print{body{background:#fff}.bar{display:none}.cert{margin:0}}</style></head><body>
-<div class="bar"><button onclick="print()">인쇄</button><span>상장 ${L.length}매 · 상장 용지를 넣고 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요. 처음에는 일반 A4에 한 장 시험 인쇄해 용지와 겹쳐 보세요.</span></div>
-${L.map((p,i)=>certHtml(p,i,c)).join('')}</body></html>`}
-$('#cdl').onclick=()=>{const L=awardees();if(!L.length){$('#cmsg').textContent='등록된 수상자가 없습니다.';return}
-  download(`PARTNERS_DAY_2027_상장_${L.length}매.html`,certFile(L,readCert()),'text/html;charset=utf-8');$('#cmsg').textContent=`${L.length}매를 내려받았습니다.`};
+const certFile=(L,c)=>printFile(`PARTNERS DAY 2027 상장 (${L.length}매)`,'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap">',
+  `@page{size:A4;margin:0}.cert{margin:10mm auto;break-after:page}${CCSS}`,
+  `상장 ${L.length}매 · 상장 용지를 넣고 '실제 크기(100%)', 여백 '없음'으로 인쇄하세요. 처음에는 일반 A4에 한 장 시험 인쇄해 용지와 겹쳐 보세요.`,
+  L.map((p,i)=>certHtml(p,i,c)).join(''));
+$('#cdl').onclick=async()=>{const L=awardees();if(!L.length){$('#cmsg').textContent='등록된 수상자가 없습니다.';return}
+  // default numbers follow list order, so they shift when an awardee is added or removed
+  const loose=L.filter(p=>!cert.per?.[p.regNo]?.no).length;
+  $('#cmsg').textContent=!await download(`PARTNERS_DAY_2027_상장_${L.length}매.html`,certFile(L,readCert()),'text/html;charset=utf-8')?NOT_SAVED
+    :`${L.length}매를 내려받았습니다.`+(loose?` 그중 ${loose}매는 상장 번호를 따로 적지 않아 목록 순서 번호가 찍혔습니다. 수상자가 바뀌면 이 번호도 바뀌니, 정식 번호는 위 목록의 '상장 번호' 칸에 적어 두세요.`:'')};
 $('#cfull').onclick=()=>{const L=awardees();
   const w=window.open(URL.createObjectURL(new Blob([certFile(L.length?L:CSAMPLE,readCert())],{type:'text/html;charset=utf-8'})),'_blank');
   if(!w)$('#cmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
 fillCertForm(cert);
 
 /* programme (식순): one source for the sign-up page schedule and the printed A4 식순지 */
-const PG0={title:'MJC 산학협력 PARTNERS DAY 2027',sub:'성과공유회',tag:'함께 만든 성과를 나누고, 다음 협력을 엽니다',when:'2027. 1. 28.(목) 10:00 ~ 14:30',
+const PG0={title:'MJC 산학협력 PARTNERS DAY 2027',sub:'성과공유회',tag:'함께 만든 성과를 나누고 다음 협력을 엽니다',when:'2027. 1. 28.(목) 10:00 ~ 14:30',
   where:'호텔 나루 서울 엠갤러리 2층 나루 볼룸',mc:'',host:'주최 명지전문대학  ·  주관 산학협력단 · 혁신지원사업단 · 앵커사업단',rows:PROGRAM.map(p=>[p[0],p[1],p[2]||'',!!p[3]])};
 const PGF=['title','sub','tag','when','where','mc','host'];
 let prog=structuredClone(PG0);
@@ -1107,16 +1121,12 @@ $('#pgForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#
   try{prog={...PG0,...await rpc('pd_admin_set_program',{p})};document.activeElement.blur();renderSched(prog.rows);fillProg(prog);renderProgPrev();m.textContent=`저장했습니다. 신청 페이지 프로그램도 바뀌었습니다 (${prog.rows.length}개 순서).`}
   catch(err){m.textContent=errMsg(err)}finally{$('#pgSave').disabled=false}});
 $('#pgReset').onclick=()=>{document.activeElement.blur();fillProg(PG0);renderProgPrev();$('#pgMsg').textContent='처음 식순을 채웠습니다. 저장해야 반영됩니다.'};
-const progFile=p=>`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PARTNERS DAY 2027 식순지</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>@page{size:A4 landscape;margin:0}body{margin:0;background:#e9ecf3}.bar{position:sticky;top:0;background:#0f2342;color:#fff;padding:10px 16px;font:14px sans-serif;display:flex;gap:12px;align-items:center}
-.bar button{font:inherit;font-weight:700;padding:8px 18px;border:0;border-radius:6px;background:#c59b27;color:#09162b;cursor:pointer}
-.sheet{width:297mm;height:210mm;margin:10mm auto;background:#fff;display:flex;justify-content:center;position:relative}
-.sheet::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:.2mm dashed #b8b8b8}
-${PCSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{body{background:#fff}.bar{display:none}.sheet{margin:0}}</style></head><body>
-<div class="bar"><button onclick="print()">인쇄</button><span>A4 가로 한 장에 식순지 2매(A5) · '실제 크기(100%)', 여백 '없음', '배경 그래픽' 켜기로 인쇄한 뒤 가운데 점선을 자르세요.</span></div>
-<div class="sheet">${progHtml(p)}${progHtml(p)}</div></body></html>`;
-$('#pdl').onclick=()=>{download('PARTNERS_DAY_2027_식순지.html',progFile(readProg()),'text/html;charset=utf-8');$('#pmsg').textContent='식순지를 내려받았습니다.'};
+const progFile=p=>printFile('PARTNERS DAY 2027 식순지',PRETENDARD,
+  `@page{size:A4 landscape;margin:0}.sheet{width:297mm;height:210mm;margin:10mm auto;background:#fff;display:flex;justify-content:center;position:relative}
+.sheet::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:.2mm dashed #b8b8b8}${PCSS}`,
+  `A4 가로 한 장에 식순지 2매(A5) · '실제 크기(100%)', 여백 '없음', '배경 그래픽' 켜기로 인쇄한 뒤 가운데 점선을 자르세요.`,
+  `<div class="sheet">${progHtml(p)}${progHtml(p)}</div>`);
+$('#pdl').onclick=async()=>{$('#pmsg').textContent=await download('PARTNERS_DAY_2027_식순지.html',progFile(readProg()),'text/html;charset=utf-8')?'식순지를 내려받았습니다.':NOT_SAVED};
 $('#pfull').onclick=()=>{const w=window.open(URL.createObjectURL(new Blob([progFile(readProg())],{type:'text/html;charset=utf-8'})),'_blank');
   if(!w)$('#pmsg').textContent='팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.'};
 fillProg(prog);renderProgPrev();
