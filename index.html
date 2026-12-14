@@ -404,7 +404,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="admin band" id="admin" hidden>
   <div class="wrap">
-    <div class="adminHead"><h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2><button class="btn" id="logout" type="button" hidden>로그아웃</button></div>
+    <div class="adminHead"><h2>운영진 접수 현황 <span class="help">(관리자에게만 보입니다)</span></h2><span class="tools" style="margin:0"><button class="btn" id="pwBtn" type="button" hidden>비밀번호 변경</button><button class="btn" id="logout" type="button" hidden>로그아웃</button></span></div>
+    <form id="pwForm" class="tools" style="margin-top:14px" hidden>
+      <input type="password" id="pwNew" placeholder="새 비밀번호 (8자 이상)" autocomplete="new-password" aria-label="새 비밀번호" minlength="8" style="max-width:240px">
+      <input type="password" id="pwNew2" placeholder="새 비밀번호 확인" autocomplete="new-password" aria-label="새 비밀번호 확인" style="max-width:240px">
+      <button class="btn pri" type="submit">변경</button><button class="btn" type="button" id="pwCancel">취소</button>
+      <span class="help" id="pwMsg" aria-live="polite"></span>
+    </form>
     <form id="adminLogin" class="tools" style="margin-top:14px">
       <input type="email" id="lgEmail" placeholder="관리자 이메일" autocomplete="username" aria-label="관리자 이메일">
       <input type="password" id="lgPw" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호" style="max-width:220px">
@@ -1137,7 +1143,7 @@ fillProg(prog);renderProgPrev();
 const wantAdmin=new URLSearchParams(location.search).has('admin');
 async function enterAdmin(){
   try{isAdmin=!!(await rpc('pd_is_admin'))}catch(e){isAdmin=false}
-  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;
+  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;$('#pwBtn').hidden=!isAdmin;if(!isAdmin)$('#pwForm').hidden=true;
   $('#adminWho').textContent=isAdmin?`관리자로 로그인했습니다 (${auth?.user?.email||''}). 이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.`:'';
   if(auth&&!isAdmin)$('#loginMsg').textContent='이 계정은 PARTNERS DAY 관리자로 등록되어 있지 않습니다.';
   gate();if(isAdmin)refreshAdmin();
@@ -1146,6 +1152,15 @@ $('#adminLogin').addEventListener('submit',async e=>{e.preventDefault();$('#logi
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPw').value});
   if(error){$('#loginMsg').textContent='이메일 또는 비밀번호가 맞지 않습니다.';return}
   auth=data.session;$('#loginMsg').textContent='';enterAdmin()});
+$('#pwBtn').onclick=()=>{const f=$('#pwForm');f.hidden=!f.hidden;$('#pwMsg').textContent='';if(!f.hidden)$('#pwNew').focus()};
+$('#pwCancel').onclick=()=>{$('#pwForm').hidden=true;$('#pwNew').value=$('#pwNew2').value=''};
+$('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#pwNew').value,b=$('#pwNew2').value,m=$('#pwMsg');
+  if(a.length<8){m.textContent='8자 이상으로 입력해 주세요.';return}
+  if(a!==b){m.textContent='두 비밀번호가 서로 다릅니다.';return}
+  m.textContent='변경 중입니다…';
+  const{error}=await sb.auth.updateUser({password:a});
+  if(error){m.textContent=/reauth|recent/i.test(error.message)?'보안을 위해 로그아웃 후 다시 로그인한 다음 바로 변경해 주세요.':/same|different/i.test(error.message)?'지금과 다른 비밀번호를 입력해 주세요.':/weak|short|length|character/i.test(error.message)?'비밀번호가 너무 단순합니다. 더 길게, 숫자·기호를 섞어 주세요.':'변경하지 못했습니다: '+error.message;return}
+  $('#pwNew').value=$('#pwNew2').value='';m.textContent='비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.';setTimeout(()=>{$('#pwForm').hidden=true},4000)});
 $('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;rows=[];location.href=location.pathname+'?admin'};
 
 (async()=>{
