@@ -629,7 +629,8 @@ function sync(){
   $('#bOrg').textContent=o.trim()||'소속 기관 · 직위';
   const ags=[...f.querySelectorAll('.ag')];$('#agreeAll').checked=ags.every(a=>a.checked);
 }
-f.addEventListener('input',sync);f.addEventListener('change',sync);
+const syncFrom=e=>{if(e.target.id!=='agreeAll')sync()};
+f.addEventListener('input',syncFrom);f.addEventListener('change',syncFrom);
 $('#agreeAll').addEventListener('change',e=>{f.querySelectorAll('.ag').forEach(a=>a.checked=e.target.checked);sync()});
 
 function collect(){
