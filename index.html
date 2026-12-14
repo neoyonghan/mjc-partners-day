@@ -408,6 +408,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <form id="pwForm" class="tools" style="margin-top:14px" hidden>
       <input type="password" id="pwNew" placeholder="새 비밀번호 (8자 이상)" autocomplete="new-password" aria-label="새 비밀번호" minlength="8" style="max-width:240px">
       <input type="password" id="pwNew2" placeholder="새 비밀번호 확인" autocomplete="new-password" aria-label="새 비밀번호 확인" style="max-width:240px">
+      <input type="text" id="pwOtp" placeholder="인증 앱 6자리 코드" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="인증 앱 코드" style="max-width:170px" hidden>
       <button class="btn pri" type="submit">변경</button><button class="btn" type="button" id="pwCancel">취소</button>
       <span class="help" id="pwMsg" aria-live="polite"></span>
     </form>
@@ -1153,14 +1154,23 @@ $('#adminLogin').addEventListener('submit',async e=>{e.preventDefault();$('#logi
   if(error){$('#loginMsg').textContent='이메일 또는 비밀번호가 맞지 않습니다.';return}
   auth=data.session;$('#loginMsg').textContent='';enterAdmin()});
 $('#pwBtn').onclick=()=>{const f=$('#pwForm');f.hidden=!f.hidden;$('#pwMsg').textContent='';if(!f.hidden)$('#pwNew').focus()};
-$('#pwCancel').onclick=()=>{$('#pwForm').hidden=true;$('#pwNew').value=$('#pwNew2').value=''};
+$('#pwCancel').onclick=()=>{$('#pwForm').hidden=true;$('#pwNew').value=$('#pwNew2').value=$('#pwOtp').value='';$('#pwOtp').hidden=true};
 $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#pwNew').value,b=$('#pwNew2').value,m=$('#pwMsg');
   if(a.length<8){m.textContent='8자 이상으로 입력해 주세요.';return}
   if(a!==b){m.textContent='두 비밀번호가 서로 다릅니다.';return}
   m.textContent='변경 중입니다…';
+  const{data:al}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(al&&al.currentLevel!=='aal2'&&al.nextLevel==='aal2'){
+    const o=$('#pwOtp'),code=o.value.replace(/\D/g,'');
+    if(o.hidden||code.length!==6){o.hidden=false;o.focus();m.textContent='2단계 인증이 켜져 있습니다. 인증 앱의 6자리 코드를 입력하고 다시 \'변경\'을 눌러 주세요.';return}
+    const{data:fs}=await sb.auth.mfa.listFactors();const fac=(fs?.totp||[]).find(x=>x.status==='verified');
+    if(!fac){m.textContent='등록된 인증 앱(TOTP)을 찾지 못했습니다. Supabase 대시보드에서 비밀번호를 바꿔 주세요.';return}
+    const{error:ve}=await sb.auth.mfa.challengeAndVerify({factorId:fac.id,code});
+    if(ve){m.textContent='인증 코드가 맞지 않거나 시간이 지났습니다. 새 코드를 입력해 주세요.';o.value='';o.focus();return}
+  }
   const{error}=await sb.auth.updateUser({password:a});
   if(error){m.textContent=/reauth|recent/i.test(error.message)?'보안을 위해 로그아웃 후 다시 로그인한 다음 바로 변경해 주세요.':/same|different/i.test(error.message)?'지금과 다른 비밀번호를 입력해 주세요.':/weak|short|length|character/i.test(error.message)?'비밀번호가 너무 단순합니다. 더 길게, 숫자·기호를 섞어 주세요.':'변경하지 못했습니다: '+error.message;return}
-  $('#pwNew').value=$('#pwNew2').value='';m.textContent='비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.';setTimeout(()=>{$('#pwForm').hidden=true},4000)});
+  $('#pwNew').value=$('#pwNew2').value=$('#pwOtp').value='';$('#pwOtp').hidden=true;m.textContent='비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.';setTimeout(()=>{$('#pwForm').hidden=true},4000)});
 $('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;rows=[];location.href=location.pathname+'?admin'};
 
 (async()=>{
