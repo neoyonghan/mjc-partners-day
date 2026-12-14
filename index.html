@@ -135,6 +135,10 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .ticket .th{background:var(--navy);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold);gap:10px;font-size:18px;font-weight:700}
 .ticket .th small{display:block;color:#e8d3a6;font-size:12px;font-weight:600}
 .ticket .tb{padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ticket .tb.uni{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+.tnote{margin:0;padding:12px 14px;border:1px solid var(--gold);background:var(--goldbg);border-radius:10px;font-size:14px;line-height:1.6;color:var(--ink);text-align:left}
+.tnote::before{content:'○ ';color:var(--gold-ink);font-weight:700}
+@media(max-width:760px){.ticket .tb.uni{grid-template-columns:auto minmax(0,1fr)}.ticket .tb.uni .tnote{grid-column:1/-1}}
 .qr{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line);width:136px;text-align:center}
 .qr svg{display:block;width:120px;height:120px}
 .qr div{font-size:12px;color:var(--navy);font-weight:700;margin-top:4px}
@@ -197,6 +201,7 @@ fieldset{padding:18px 16px 20px;border-radius:14px}.how div{padding:14px 16px}.h
 .submit{position:sticky;bottom:12px;z-index:4}
 .lookup form{flex-direction:column;align-items:stretch}
 .crow{grid-template-columns:minmax(0,1fr)}.ticket .tb{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+@media(max-width:600px){.ticket .tb.uni{grid-template-columns:minmax(0,1fr)}.ticket .tb.uni .tnote{grid-column:auto}}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -715,12 +720,13 @@ function showReceipt(r){
   const box=$('#mine');box.hidden=false;f.hidden=true;$('#lookupBox').hidden=true;
   const wait=r.status==='waitlist',ps=people(r);
   box.innerHTML=`<div class="ticket"><div class="th"><div><small>${wait?'정원 초과 · 대기 접수':'PARTNERS DAY 2027 · QR 접수증'}</small><span id="tTitle"></span></div><span class="pill" style="background:var(--gold);color:#09162b;margin:0" id="tType"></span></div>
-  <div class="tb"><div class="qr" id="tQr"></div><div><span class="b-star" id="tStar" hidden>★ 시상 대상 · 09:30 리허설</span><div style="font-size:26px;font-weight:700" id="tName"></div><div class="help" style="font-size:15px" id="tOrg"></div><div id="tPills"></div></div></div>
+  <div class="tb"><div class="qr" id="tQr"></div><div><span class="b-star" id="tStar" hidden>★ 시상 대상 · 09:30 리허설</span><div style="font-size:26px;font-weight:700" id="tName"></div><div class="help" style="font-size:15px" id="tOrg"></div><div id="tPills"></div></div><p class="tnote" id="tUni" hidden>참석자가 많을 경우 원활한 행사 진행을 위해 대학 참여 인원이 일부 조정될 수 있으니 참고 부탁드립니다.</p></div>
   <dl id="tDl"></dl>
   <div class="tf"><button class="btn pri" type="button" id="editBtn">신청 내용 수정</button><button class="btn" type="button" id="cancelBtn">참석 취소</button><button class="btn" type="button" id="closeBtn">닫기</button></div></div>
   <p class="help" style="margin:10px 0 0">${wait?'정원이 차서 대기자로 접수되었습니다. 자리가 나면 순서대로 연락드립니다.':'행사 당일 등록 데스크에서 이 화면의 QR을 보여 주세요. 화면을 캡처해 두시면 편합니다.'} 접수번호와 휴대전화 번호로 언제든 다시 조회 · 수정 · 취소할 수 있습니다.</p><p class="status" id="rStatus" aria-live="polite"></p>`;
   $('#tTitle').textContent=wait?'대기 접수가 완료되었습니다':'사전 접수가 완료되었습니다';$('#tType').textContent=TYPES[r.type];
   $('#tQr').innerHTML=qrSvg(r.regNo,'120px')+'<div class="num"></div>';$('#tQr div').textContent=r.regNo;
+  {const u=isSt(r.type);$('#tUni').hidden=!u;$('#tQr').parentElement.classList.toggle('uni',u)}
   $('#tStar').hidden=!r.award;$('#tName').textContent=r.name;$('#tOrg').textContent=[r.org,r.position].filter(Boolean).join(' · ');
   $('#tPills').innerHTML=[r.lunch?'호텔 중식 포함':'중식 불참',r.car?'주차 등록 '+r.carno:'대중교통'].map(t=>`<span class="pill">${esc(t)}</span>`).join('');
   const rowsDl=[['접수번호',r.regNo],['일시','2027. 1. 28.(목) 10:00 (09:30 등록)'],['장소','호텔 나루 서울 엠갤러리 2층 나루 볼룸'],...(r.liaison?[['연계 교수 · 학과',r.liaison]]:[]),...ps.slice(1).map((c,i)=>[`동반자 ${i+1}`,`${c.name} · ${c.position} · 접수번호 ${c.regNo}`])];
