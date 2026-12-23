@@ -178,6 +178,7 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .dsSum{margin:10px 0 0;opacity:.8;font-size:.85em}
 @media(max-width:1000px){.dsPanel{position:static;width:100%;max-height:30vh}#drawScreen{justify-content:flex-start;overflow:auto}}
 #drawList li{margin:4px 0}
+.ckbox{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--mute)}.ckbox input{width:22px;height:22px;accent-color:#0f7a4a;margin:0;cursor:pointer}
 /* on-site check-in screen */
 #ciScreen{position:fixed;inset:0;z-index:1000;background:#f7f1e6;color:var(--ink);display:flex;flex-direction:column}
 .ciTop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(2vw,14px);background:var(--navy);color:#fff}
@@ -564,12 +565,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div class="panel" id="pnCheck" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>현장 등록</h3>
-      <p class="help" style="margin:0 0 12px">행사 당일 등록 데스크에서 명찰(또는 접수증)의 QR을 읽어 실제 참석을 등록합니다. 카메라로 읽거나, USB · 블루투스 QR 스캐너를 연결해 쓰면 됩니다. QR이 읽히지 않으면 휴대전화 번호(끝 4자리도 가능)로 찾아 등록합니다. 현장 등록이 시작되면 경품 추첨은 등록된 사람 중에서만 뽑습니다. 휴대폰 · 태블릿에서는 주소 끝을 <b>?checkin</b>으로 열면 로그인 후 바로 등록 화면이 뜹니다.</p>
+      <p class="help" style="margin:0 0 12px">행사 당일 등록 데스크에서 명찰(또는 접수증)의 QR을 읽어 실제 참석을 등록합니다. 카메라로 읽거나, USB · 블루투스 QR 스캐너를 연결해 쓰면 됩니다. QR이 읽히지 않으면 휴대전화 번호(끝 4자리도 가능)로 찾아 등록합니다. 경품 추첨은 현장 등록된 사람만 대상입니다. 아래 접수 목록의 '현장 등록' 칸을 직접 체크해도 등록됩니다. 휴대폰 · 태블릿에서는 주소 끝을 <b>?checkin</b>으로 열면 로그인 후 바로 등록 화면이 뜹니다.</p>
       <div class="tools"><button class="btn pri" id="ciOpen" type="button">현장 등록 화면 열기 (전체 화면)</button><span class="help" id="ciSum" aria-live="polite"></span></div>
     </div>
     <div class="panel" id="pnDraw" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
-      <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
+      <p class="help" style="margin:0 0 12px"><b>현장 등록된 사람(동반자 포함)만</b> 추첨 대상이며, 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
       <form id="prizeForm" style="display:grid;gap:8px;margin:0 0 14px">
         <label class="f" for="prizeTxt"><span>경품 목록 <span class="help">한 줄에 하나씩 '경품 이름 수량' (추첨 순서대로, 최대 50개)</span></span></label>
         <textarea id="prizeTxt" rows="5" placeholder="아이패드 미니 1&#10;에어팟 프로 2&#10;스타벅스 기프티콘 10"></textarea>
@@ -864,10 +865,14 @@ function renderAdmin(){
   $('#tbl tbody').innerHTML=list.length?list.flatMap(r=>people(r).map(p=>{
     const ctl=p.rep?`<select data-act="type" data-reg="${esc(r.regNo)}" aria-label="구분 변경">${sameTrack(r.type).map(t=>`<option value="${t}"${t===r.type?' selected':''}>${esc(TYPES[t])}</option>`).join('')}</select>
       <select data-act="status" data-reg="${esc(r.regNo)}" aria-label="상태 변경">${Object.keys(ST).map(s=>`<option value="${s}"${s===r.status?' selected':''}>${ST[s]}</option>`).join('')}</select>`:'';
-    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td class="ctl"><select data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}" aria-label="시상"><option value="">-</option>${Object.keys(AK).map(k=>`<option value="${k}"${kindOf(p)===k?' selected':''}>${AK[k]}</option>`).join('')}</select></td>${cell(ST[p.status]||'')}${cell(ckLabel(p.regNo))}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
+    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td class="ctl"><select data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}" aria-label="시상"><option value="">-</option>${Object.keys(AK).map(k=>`<option value="${k}"${kindOf(p)===k?' selected':''}>${AK[k]}</option>`).join('')}</select></td>${cell(ST[p.status]||'')}<td class="ctl"><label class="ckbox"><input type="checkbox" data-ck-row="${esc(p.regNo)}"${ckMap[p.regNo]?' checked':''}${p.status==='cancelled'?' disabled':''} aria-label="${esc(p.name)} 현장 등록"><span>${ckMap[p.regNo]?esc(hm(ckMap[p.regNo].at)):''}</span></label></td>${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
    :'<tr><td colspan="12">아직 접수된 신청이 없습니다.</td></tr>';
   renderBadges();renderAwards();
 }
+$('#tbl').addEventListener('change',async e=>{const b=e.target.closest('[data-ck-row]');if(!b)return;const no=b.dataset.ckRow;e.stopPropagation();
+  try{if(b.checked)await rpc('pd_admin_checkin',{p_no:no,p_method:'manual'});
+    else{if(!confirm(`${no} 현장 등록을 취소할까요? 경품 추첨 대상에서도 빠집니다.`)){b.checked=true;return}await rpc('pd_admin_checkin_undo',{p_no:no})}
+    await loadCheckins();renderAdmin()}catch(err){b.checked=!b.checked;$('#adminMsg').textContent=errMsg(err)}},true);
 $('#q').addEventListener('input',renderAdmin);$('#qf').addEventListener('change',renderAdmin);$('#qs').addEventListener('change',renderAdmin);
 $('#tbl').addEventListener('change',async e=>{const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,patch=a==='award'?{award:!!el.value,kind:el.value||null,person:el.dataset.person}:{[a]:el.value};
@@ -944,12 +949,12 @@ async function drawOne(){
     if(prizes.length&&!prizes.some(p=>p.name===$('#dsPrize').value&&p.qty>p.won))throw new Error('PD_PRIZE_OUT');
     const res=rpc('pd_admin_draw',{p_prize:prizes.length?$('#dsPrize').value:null});
     // shuffle display for ~2s; purely cosmetic, the winner comes from the server
-    const P=rows.flatMap(people).filter(p=>p.status!=='cancelled'&&(!checkins.length||ckMap[p.regNo]));
+    const P=rows.flatMap(people).filter(p=>p.status!=='cancelled'&&ckMap[p.regNo]);
     rollStart();
     if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+(set.ms||2000);
       while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
     const w=await res;lastNo=w.no;showDrawn(w);reveal();$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
-  }catch(err){rollStop();showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
+  }catch(err){rollStop();showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?(checkins.length?'현장 등록된 사람 중 더 이상 뽑을 사람이 없습니다.':'현장 등록된 사람이 없습니다. 먼저 현장 등록을 해 주세요.'):err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
   go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});goState();
 }
 /* a used-up prize stays selected; the operator picks the next prize by hand */
