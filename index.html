@@ -167,15 +167,13 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 #dsName{font-size:clamp(32px,6vw,96px);font-weight:700;line-height:1.2}
 #dsOrg{font-size:clamp(20px,3vw,44px);opacity:.85}
 #dsMsg{min-height:1.7em;opacity:.85}
-#dsInfo{font-size:clamp(18px,2vw,30px);font-weight:600;min-height:1.4em}#dsInfo b{color:var(--gold)}
 .dsPanel{position:absolute;top:24px;width:min(380px,28vw);max-height:calc(100vh - 48px);overflow:auto;background:rgba(255,255,255,.07);border:1px solid rgba(192,148,64,.7);border-radius:14px;padding:16px 18px;text-align:left;font-size:clamp(15px,1.25vw,20px);line-height:1.45}
-#dsBoard{right:24px}#dsPrizes{left:24px}
+#dsBoard{right:24px}
 .dsPanel h4{margin:0 0 10px;font-size:1.05em;color:var(--gold)}.dsPanel h4 small{font-weight:500;color:#fff;opacity:.8;margin-left:6px}
 .dsPanel ol,.dsPanel ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 #dsWin li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
 #dsWin li i{font-style:normal;color:var(--gold);font-weight:700}#dsWin li small{display:block;opacity:.75;font-size:.82em}
 #dsWin li.empty{opacity:.45}#dsWin li.new{background:rgba(192,148,64,.35);outline:2px solid var(--gold)}
-#dsPrizeList li{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:8px}#dsPrizeList li.on{background:rgba(192,148,64,.3);font-weight:700}#dsPrizeList li.done{opacity:.45;text-decoration:line-through}
 .dsSum{margin:10px 0 0;opacity:.8;font-size:.85em}
 @media(max-width:1000px){.dsPanel{position:static;width:100%;max-height:30vh}#drawScreen{justify-content:flex-start;overflow:auto}}
 #drawList li{margin:4px 0}
@@ -560,9 +558,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </section>
 <div id="drawScreen" role="dialog" aria-modal="true" aria-label="경품 추첨" hidden>
   <label style="font-size:clamp(18px,2.4vw,32px);font-weight:700;color:var(--gold)"><span class="hp">경품 선택</span><select id="dsPrize" style="font:inherit;color:inherit;background:transparent;border:1px solid var(--gold);border-radius:10px;padding:6px 14px;max-width:90vw"></select></label>
-  <aside class="dsPanel" id="dsPrizes" aria-label="경품 내역"><h4>경품 내역</h4><ul id="dsPrizeList"></ul><p class="dsSum" id="dsPrizeSum"></p></aside>
   <aside class="dsPanel" id="dsBoard" aria-label="당첨자 명단"><h4 id="dsBoardTitle">당첨자 명단</h4><ol id="dsWin"></ol><p class="dsSum" id="dsBoardSum"></p></aside>
-  <div id="dsInfo" aria-live="polite"></div>
   <div id="dsNo" class="num" aria-live="polite">경품 추첨</div><div id="dsName"></div><div id="dsOrg"></div>
   <p id="dsMsg" aria-live="polite"></p>
   <div class="tools" style="justify-content:center"><button class="btn pri" id="dsGo" type="button">추첨</button><button class="btn" id="dsAbsent" type="button" hidden>불참 · 다시 뽑기</button><button class="btn" id="dsClose" type="button">닫기</button></div>
@@ -838,7 +834,7 @@ const drawLabel=no=>{const d=draws.find(x=>x.no===no);return d?(d.absent?'불참
 // keep the chosen prize unless it ran out; then move to the next prize with stock
 function renderPrizes(){const s=$('#dsPrize'),cur=s.value,left=p=>p.qty-p.won;
   s.hidden=!prizes.length;
-  s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}"${left(p)>0?'':' disabled'}>${esc(p.name)} · 남은 ${left(p)}/${p.qty}</option>`).join('');
+  s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}"${left(p)>0?'':' disabled'}>${esc(p.name)}</option>`).join('');
   const keep=prizes.find(p=>p.name===cur&&left(p)>0)||prizes.find(p=>left(p)>0);if(keep)s.value=keep.name;
   if(document.activeElement!==$('#prizeTxt'))$('#prizeTxt').value=prizes.map(p=>`${p.name} ${p.qty}`).join('\n')}
 // "이름 수량" per line; the trailing number is the quantity
@@ -859,11 +855,7 @@ async function loadDraws(){[draws,prizes]=await Promise.all([rpc('pd_admin_draws
 /* draw screen: prize list (top left), current prize line, winners of the current prize (top right) */
 function renderBoard(){
   const cur=prizes.length?$('#dsPrize').value:null,pz=prizes.find(p=>p.name===cur);
-  $('#dsPrizes').hidden=!prizes.length;
-  $('#dsPrizeList').innerHTML=prizes.map(p=>{const l=p.qty-p.won;return `<li class="${p.name===cur?'on':''}${l<=0?' done':''}"><span>${esc(p.name)}</span><span class="num">${p.won}/${p.qty}</span></li>`}).join('');
-  const tq=prizes.reduce((s,p)=>s+p.qty,0),tw=prizes.reduce((s,p)=>s+p.won,0);$('#dsPrizeSum').textContent=prizes.length?`${prizes.length}종 · 총 ${tq}개 중 ${tw}개 추첨`:'';
   const ok=draws.filter(d=>!d.absent&&(!pz||d.prize===pz.name));
-  $('#dsInfo').innerHTML=pz?`<b>${esc(pz.name)}</b> · 총 ${pz.qty}개 · 남은 ${Math.max(0,pz.qty-pz.won)}개`:'';
   $('#dsBoardTitle').innerHTML=pz?`당첨자 명단<small>${esc(pz.name)}</small>`:'당첨자 명단';
   const slots=pz?Math.max(pz.qty,ok.length):ok.length;
   $('#dsWin').innerHTML=slots?Array.from({length:slots},(_,i)=>{const d=ok[i];if(!d)return `<li class="empty"><i>${i+1}</i><span>—</span></li>`;const p=person(d.no);
