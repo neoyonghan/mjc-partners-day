@@ -163,12 +163,13 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .admin{background:#fff;border-top:1px solid var(--line)}
 .admin .panel{box-shadow:none}
 #drawScreen{position:fixed;inset:0;z-index:1000;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:5vw;text-align:center}
-#dsNo{font-size:clamp(56px,13vw,200px);font-weight:800;color:var(--gold);line-height:1.1}
+#dsNo{font-size:clamp(48px,8.5vw,170px);font-weight:800;color:var(--gold);line-height:1.1}
 #dsName{font-size:clamp(32px,6vw,96px);font-weight:700;line-height:1.2}
 #dsOrg{font-size:clamp(20px,3vw,44px);opacity:.85}
 #dsMsg{min-height:1.7em;opacity:.85}
-.dsPanel{position:absolute;top:24px;width:min(380px,28vw);max-height:calc(100vh - 48px);overflow:auto;background:rgba(255,255,255,.07);border:1px solid rgba(192,148,64,.7);border-radius:14px;padding:16px 18px;text-align:left;font-size:clamp(15px,1.25vw,20px);line-height:1.45}
-#dsBoard{right:24px}
+.dsPanel{position:absolute;top:14px;width:min(300px,20vw);max-height:calc(100vh - 28px);overflow:auto;background:rgba(255,255,255,.07);border:1px solid rgba(192,148,64,.7);border-radius:12px;padding:12px 14px;text-align:left;font-size:clamp(13px,.95vw,17px);line-height:1.4}
+#dsBoard{right:14px}#dsGo:disabled{opacity:.55;cursor:default}
+@media(min-width:1001px){#drawScreen{padding-inline:calc(min(300px,20vw) + 28px)}}
 .dsPanel h4{margin:0 0 10px;font-size:1.05em;color:var(--gold)}.dsPanel h4 small{font-weight:500;color:#fff;opacity:.8;margin-left:6px}
 .dsPanel ol,.dsPanel ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 #dsWin li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
@@ -834,8 +835,8 @@ const drawLabel=no=>{const d=draws.find(x=>x.no===no);return d?(d.absent?'불참
 // keep the chosen prize unless it ran out; then move to the next prize with stock
 function renderPrizes(){const s=$('#dsPrize'),cur=s.value,left=p=>p.qty-p.won;
   s.hidden=!prizes.length;
-  s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}"${left(p)>0?'':' disabled'}>${esc(p.name)}</option>`).join('');
-  const keep=prizes.find(p=>p.name===cur&&left(p)>0)||prizes.find(p=>left(p)>0);if(keep)s.value=keep.name;
+  s.innerHTML=prizes.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+  const keep=prizes.find(p=>p.name===cur)||prizes.find(p=>left(p)>0)||prizes[0];if(keep)s.value=keep.name;
   if(document.activeElement!==$('#prizeTxt'))$('#prizeTxt').value=prizes.map(p=>`${p.name} ${p.qty}`).join('\n')}
 // "이름 수량" per line; the trailing number is the quantity
 const parsePrizes=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)\s+(\d{1,4})\s*(개|명|매)?$/);return m?{name:m[1].trim(),qty:+m[2]}:{bad:l}});
@@ -902,12 +903,17 @@ async function drawOne(){
       while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
     const w=await res;lastNo=w.no;showDrawn(w);reveal();$('#dsMsg').textContent=w.prize?`${w.prize} 당첨`:'';ab.hidden=false;go.textContent='다음 추첨';
   }catch(err){rollStop();showDrawn(null);lastNo=null;ab.hidden=true;$('#dsMsg').textContent=err.message==='PD_EMPTY'?'더 이상 뽑을 사람이 없습니다.':err.message==='PD_PRIZE_OUT'?'이 경품은 모두 추첨했습니다. 다른 경품을 고르세요.':errMsg(err)}
-  go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});
+  go.disabled=ab.disabled=false;await loadDraws().then(renderAdmin).catch(()=>{});goState();
 }
-$('#drawOpen').onclick=()=>{preloadSfx();showDrawn(null);lastNo=null;renderBoard();$('#dsAbsent').hidden=true;$('#dsGo').textContent='추첨';$('#dsMsg').textContent='';$('#drawScreen').hidden=false;
+/* a used-up prize stays selected; the operator picks the next prize by hand */
+function goState(){const go=$('#dsGo'),pz=prizes.length?prizes.find(p=>p.name===$('#dsPrize').value):null,done=!!pz&&pz.won>=pz.qty;
+  go.disabled=done;go.textContent=done?'추첨 완료':lastNo?'다음 추첨':'추첨';
+  const m=$('#dsMsg');if(done&&!/추첨이 끝났습니다/.test(m.textContent))m.textContent=(m.textContent?m.textContent+' · ':'')+'이 경품 추첨이 끝났습니다. 다음 경품을 골라 주세요.'}
+$('#dsPrize').addEventListener('change',()=>{$('#dsMsg').textContent='';goState();$('#dsGo').focus()});
+$('#drawOpen').onclick=()=>{preloadSfx();showDrawn(null);lastNo=null;renderBoard();$('#dsAbsent').hidden=true;$('#dsMsg').textContent='';goState();$('#drawScreen').hidden=false;
   $('#drawScreen').requestFullscreen?.().catch(()=>{});$('#dsGo').focus()};
 $('#dsGo').onclick=drawOne;
-$('#dsAbsent').onclick=async()=>{if(!lastNo)return;try{await rpc('pd_admin_draw_set',{p_no:lastNo,p_act:'absent'});await drawOne()}catch(err){$('#dsMsg').textContent=errMsg(err)}};
+$('#dsAbsent').onclick=async()=>{if(!lastNo)return;try{await rpc('pd_admin_draw_set',{p_no:lastNo,p_act:'absent'});await loadDraws();await drawOne()}catch(err){$('#dsMsg').textContent=errMsg(err)}};
 const closeDraw=()=>{rollStop();$('#drawScreen').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#drawOpen').focus()};
 $('#dsClose').onclick=closeDraw;
 $('#drawScreen').addEventListener('keydown',e=>{if(e.key==='Escape')closeDraw()});
