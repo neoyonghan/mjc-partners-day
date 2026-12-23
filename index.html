@@ -163,8 +163,8 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .admin{background:#fff;border-top:1px solid var(--line)}
 .admin .panel{box-shadow:none}
 #drawScreen{position:fixed;inset:0;z-index:1000;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:5vw;text-align:center}
-#dsNo{font-size:clamp(48px,8.5vw,170px);font-weight:800;color:var(--gold);line-height:1.1}
-#dsName{font-size:clamp(32px,6vw,96px);font-weight:700;line-height:1.2}
+#dsNo{font-size:clamp(26px,3.6vw,64px);font-weight:800;color:var(--gold);line-height:1.1;letter-spacing:.02em}
+#dsName{font-size:clamp(56px,9vw,180px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 #dsOrg{font-size:clamp(20px,3vw,44px);opacity:.85}
 #dsMsg{min-height:1.7em;opacity:.85}
 .dsPanel{position:absolute;top:14px;width:min(300px,20vw);max-height:calc(100vh - 28px);overflow:auto;background:rgba(255,255,255,.07);border:1px solid rgba(192,148,64,.7);border-radius:12px;padding:12px 14px;text-align:left;font-size:clamp(13px,.95vw,17px);line-height:1.4}
@@ -560,7 +560,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div id="drawScreen" role="dialog" aria-modal="true" aria-label="경품 추첨" hidden>
   <label style="font-size:clamp(18px,2.4vw,32px);font-weight:700;color:var(--gold)"><span class="hp">경품 선택</span><select id="dsPrize" style="font:inherit;color:inherit;background:transparent;border:1px solid var(--gold);border-radius:10px;padding:6px 14px;max-width:90vw"></select></label>
   <aside class="dsPanel" id="dsBoard" aria-label="당첨자 명단"><h4 id="dsBoardTitle">당첨자 명단</h4><ol id="dsWin"></ol><p class="dsSum" id="dsBoardSum"></p></aside>
-  <div id="dsNo" class="num" aria-live="polite">경품 추첨</div><div id="dsName"></div><div id="dsOrg"></div>
+  <div id="dsNo" class="num" aria-live="polite"></div><div id="dsName">경품 추첨</div><div id="dsOrg"></div>
   <p id="dsMsg" aria-live="polite"></p>
   <div class="tools" style="justify-content:center"><button class="btn pri" id="dsGo" type="button">추첨</button><button class="btn" id="dsAbsent" type="button" hidden>불참 · 다시 뽑기</button><button class="btn" id="dsClose" type="button">닫기</button></div>
 </div>
@@ -890,7 +890,7 @@ const rollStart=()=>{const o=SETS.filter(s=>s!==set);set=o[Math.floor(Math.rando
 const rollStop=()=>Object.keys(SFX).forEach(fadeOut);
 const reveal=()=>{rollStop();set.hit.forEach(([n,v])=>play(n,v))};
 let lastNo=null;
-function showDrawn(p){$('#dsNo').textContent=p?p.no:'경품 추첨';$('#dsName').textContent=p?.name||'';$('#dsOrg').textContent=p?.org||''}
+function showDrawn(p){$('#dsNo').textContent=p?p.no:'';$('#dsName').textContent=p?(p.name||''):'경품 추첨';$('#dsOrg').textContent=p?.org||''}
 async function drawOne(){
   const go=$('#dsGo'),ab=$('#dsAbsent');go.disabled=ab.disabled=true;$('#dsMsg').textContent='';
   try{
