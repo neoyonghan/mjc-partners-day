@@ -1297,10 +1297,10 @@ fillProg(prog);renderProgPrev();
 
 /* admin login (?admin) */
 const wantCheckin=new URLSearchParams(location.search).has('checkin');
-const wantAdmin=new URLSearchParams(location.search).has('admin')||wantCheckin;
+const wantAdmin=new URLSearchParams(location.search).has('admin');
 async function enterAdmin(){
   try{isAdmin=!!(await rpc('pd_is_admin'))}catch(e){isAdmin=false}
-  $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;$('#pwBtn').hidden=!isAdmin;if(!isAdmin)$('#pwForm').hidden=true;
+  $('#admin').hidden=!(isAdmin||wantAdmin||wantCheckin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;$('#pwBtn').hidden=!isAdmin;if(!isAdmin)$('#pwForm').hidden=true;
   $('#adminWho').textContent=isAdmin?`관리자로 로그인했습니다 (${auth?.user?.email||''}). 이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.`:'';
   if(auth&&!isAdmin)$('#loginMsg').textContent='이 계정은 PARTNERS DAY 관리자로 등록되어 있지 않습니다.';
   gate();if(isAdmin){await refreshAdmin();if(wantCheckin)openCheckin()}
@@ -1334,7 +1334,7 @@ $('#logout').onclick=async()=>{await sb.auth.signOut();auth=null;isAdmin=false;r
   if(!sb){$('#status').textContent='접수 서버에 연결하지 못했습니다. 새로고침해 주세요.';return}
   loadSeats();loadPeriod();loadProgram();setInterval(()=>{loadSeats();loadPeriod()},60000);
   const{data}=await sb.auth.getSession();auth=data.session;
-  if(auth||wantAdmin)await enterAdmin();
+  if(auth||wantAdmin||wantCheckin)await enterAdmin();
   setInterval(()=>{if(isAdmin&&!document.hidden)refreshAdmin()},30000);
 })();
 compSync();sync();periodText();gate();
