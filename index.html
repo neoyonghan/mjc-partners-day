@@ -178,6 +178,28 @@ details.terms td{border:1px solid var(--line);padding:6px 8px;vertical-align:top
 .dsSum{margin:10px 0 0;opacity:.8;font-size:.85em}
 @media(max-width:1000px){.dsPanel{position:static;width:100%;max-height:30vh}#drawScreen{justify-content:flex-start;overflow:auto}}
 #drawList li{margin:4px 0}
+/* on-site check-in screen */
+#ciScreen{position:fixed;inset:0;z-index:1000;background:#f7f1e6;color:var(--ink);display:flex;flex-direction:column}
+.ciTop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(2vw,14px);background:var(--navy);color:#fff}
+.ciTop b{font-size:18px}.ciTop .ciCount{margin-left:auto;font-size:16px}.ciTop .ciCount strong{color:var(--gold);font-size:24px}
+.ciBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:16px max(2vw,14px);overflow:auto}
+.ciCam,.ciSide{display:grid;gap:12px;align-content:start}
+.ciVideo{position:relative;background:#1b140d;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.ciVideo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ciFrame{position:absolute;width:56%;aspect-ratio:1;border:4px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+#ciCamMsg{position:relative;color:#fff;margin:0;padding:0 16px;text-align:center;font-size:16px}
+.ciRes{border-radius:16px;padding:18px 20px;min-height:170px;display:grid;align-content:center;gap:4px;border:3px solid var(--line);background:#fff}
+.ciRes .ciState{font-size:20px;font-weight:800}.ciRes .ciName{font-size:clamp(34px,4.4vw,64px);font-weight:800;line-height:1.1}
+.ciRes .ciOrg{font-size:clamp(17px,1.6vw,24px);color:var(--mute)}.ciRes .ciNote{font-size:16px;font-weight:600}
+.ciRes.ok{border-color:#0f7a4a;background:#e9f7ef}.ciRes.ok .ciState{color:#0f7a4a}
+.ciRes.again{border-color:#c08a12;background:#fdf4dc}.ciRes.again .ciState{color:#8a6206}
+.ciRes.err{border-color:#c2412b;background:#fdecea}.ciRes.err .ciState{color:#c2412b}
+.ciSide form{margin:0}.ciSide input{flex:1;max-width:none!important;font-size:20px;min-height:54px}
+#ciFound,#ciRecent{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#ciFound li,#ciRecent li{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#ciFound li small,#ciRecent li small{color:var(--mute);display:block;font-size:13px}
+.ciSide h4{margin:6px 0 0;font-size:15px;color:var(--mute)}
+@media(max-width:860px){.ciBody{grid-template-columns:minmax(0,1fr)}.ciVideo{aspect-ratio:1}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .stat .v{font-size:clamp(24px,3vw,32px);font-weight:700;line-height:1.1}
@@ -434,7 +456,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <span class="help" id="loginMsg" aria-live="polite"></span>
     </form>
     <div id="adminBody" hidden>
-    <nav class="anav" aria-label="관리 메뉴"><a href="#pnList">접수 목록</a><a href="#periodForm">기간 · 정원</a><a href="#pnBadge">명찰</a><a href="#pnAward">시상 · 상장</a><a href="#pnProg">식순지</a><a href="#pnDraw">경품 추첨</a></nav>
+    <nav class="anav" aria-label="관리 메뉴"><a href="#pnCheck">현장 등록</a><a href="#pnList">접수 목록</a><a href="#periodForm">기간 · 정원</a><a href="#pnBadge">명찰</a><a href="#pnAward">시상 · 상장</a><a href="#pnProg">식순지</a><a href="#pnDraw">경품 추첨</a></nav>
     <p class="help" id="adminWho"></p>
     <div class="stats" id="stats"></div>
     <div class="tools">
@@ -540,6 +562,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="tools" style="margin-top:14px"><button class="btn" id="pdl" type="button">식순지 인쇄 파일 내려받기</button><button class="btn" id="pfull" type="button">A4 인쇄 미리보기</button><span class="help" id="pmsg"></span></div>
       <div class="bprev pprev" id="pprev"></div>
     </div>
+    <div class="panel" id="pnCheck" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
+      <h3>현장 등록</h3>
+      <p class="help" style="margin:0 0 12px">행사 당일 등록 데스크에서 명찰(또는 접수증)의 QR을 읽어 실제 참석을 등록합니다. 카메라로 읽거나, USB · 블루투스 QR 스캐너를 연결해 쓰면 됩니다. QR이 읽히지 않으면 휴대전화 번호(끝 4자리도 가능)로 찾아 등록합니다. 현장 등록이 시작되면 경품 추첨은 등록된 사람 중에서만 뽑습니다. 휴대폰 · 태블릿에서는 주소 끝을 <b>?checkin</b>으로 열면 로그인 후 바로 등록 화면이 뜹니다.</p>
+      <div class="tools"><button class="btn pri" id="ciOpen" type="button">현장 등록 화면 열기 (전체 화면)</button><span class="help" id="ciSum" aria-live="polite"></span></div>
+    </div>
     <div class="panel" id="pnDraw" style="margin-bottom:18px;background:var(--card);border:1px solid var(--line)">
       <h3>경품 추첨</h3>
       <p class="help" style="margin:0 0 12px">취소자를 뺀 모든 참석자(동반자 포함)에서 한 명씩 뽑습니다. 결과는 뽑는 즉시 서버에 저장되고 한 번 뽑힌 사람과 불참 처리된 사람은 다시 뽑히지 않습니다. 호명해도 없으면 '불참 · 다시 뽑기'를 누르세요. 아래 목록에서 '기록 삭제'를 누르면 기록이 지워지고 그 사람은 다시 추첨 대상이 됩니다.</p>
@@ -552,7 +579,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <ol id="drawList"></ol>
     </div>
     <div class="scroll" id="pnList">
-      <table class="list stack" id="tbl"><thead><tr><th>접수번호</th><th>구분</th><th>성명</th><th>소속 · 직위</th><th>연락처</th><th>중식</th><th>차량</th><th>시상</th><th>상태</th><th>추첨</th><th>관리</th></tr></thead><tbody></tbody></table>
+      <table class="list stack" id="tbl"><thead><tr><th>접수번호</th><th>구분</th><th>성명</th><th>소속 · 직위</th><th>연락처</th><th>중식</th><th>차량</th><th>시상</th><th>상태</th><th>현장 등록</th><th>추첨</th><th>관리</th></tr></thead><tbody></tbody></table>
     </div>
     </div>
   </div>
@@ -563,6 +590,24 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div id="dsNo" class="num" aria-live="polite"></div><div id="dsName">경품 추첨</div><div id="dsOrg"></div>
   <p id="dsMsg" aria-live="polite"></p>
   <div class="tools" style="justify-content:center"><button class="btn pri" id="dsGo" type="button">추첨</button><button class="btn" id="dsAbsent" type="button" hidden>불참 · 다시 뽑기</button><button class="btn" id="dsClose" type="button">닫기</button></div>
+</div>
+
+<div id="ciScreen" role="dialog" aria-modal="true" aria-label="현장 등록" hidden>
+  <div class="ciTop"><b>PARTNERS DAY 2027 · 현장 등록</b><span class="ciCount" id="ciCount"></span><button class="btn" id="ciClose" type="button">닫기</button></div>
+  <div class="ciBody">
+    <section class="ciCam">
+      <div class="ciVideo"><video id="ciVideo" playsinline muted></video><div class="ciFrame" id="ciFrame" hidden></div><p id="ciCamMsg">'카메라 켜기'를 누르고 명찰의 QR을 네모 안에 비춰 주세요.</p></div>
+      <div class="tools" style="margin:0"><button class="btn pri" id="ciCamOn" type="button">카메라 켜기</button><button class="btn" id="ciCamFlip" type="button" hidden>앞 · 뒤 카메라 전환</button><button class="btn" id="ciCamOff" type="button" hidden>카메라 끄기</button></div>
+    </section>
+    <section class="ciSide">
+      <div class="ciRes" id="ciRes" aria-live="assertive"><div class="ciState">대기 중</div><div class="ciName">QR을 비춰 주세요</div><div class="ciOrg">QR 스캐너를 쓰면 아래 칸에 바로 입력됩니다.</div><div class="ciNote"></div></div>
+      <form id="ciNoForm" class="tools"><input id="ciNo" type="text" placeholder="접수번호 (QR 스캐너 입력)" autocomplete="off" aria-label="접수번호"><button class="btn pri" type="submit">등록</button></form>
+      <form id="ciPhForm" class="tools"><input id="ciPh" type="tel" inputmode="numeric" placeholder="휴대전화 번호 또는 끝 4자리" autocomplete="off" aria-label="휴대전화 번호"><button class="btn" type="submit">찾기</button></form>
+      <ul id="ciFound"></ul>
+      <h4>최근 등록</h4>
+      <ol id="ciRecent"></ol>
+    </section>
+  </div>
 </div>
 
 <footer>MJC 산학협력 PARTNERS DAY 2027 : 성과공유회 · 명지전문대학 산학협력단</footer>
@@ -691,6 +736,7 @@ function validate(r){
   if(bad.length)bad[0].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
   return!bad.length;
 }
+let checkins=[],ckMap={};
 const people=r=>[{...r,rep:true,regNo:r.regNo,position:r.position},...(r.companions||[]).map(c=>({award:false,...c,type:r.type,org:r.org,dept:'',rep:false,repNo:r.regNo,repName:r.name,status:r.status}))];
 
 /* ---------- Supabase ---------- */
@@ -810,6 +856,7 @@ function renderAdmin(){
   const st=[['전체 참석 인원',act.length,`정원 ${ci+cf}명`,pct(act.length,ci+cf)],['산업체 · 기관',ind,`정원 ${ci}명`,pct(ind,ci)],['교직원 · 학생',fac,`정원 ${cf}명`,pct(fac,cf)],['교원',c(p=>p.type==='faculty'),''],['직원',c(p=>p.type==='employee'),''],['학생',c(p=>p.type==='student'),''],
    ['프리미엄 가족회사',c(p=>p.type==='premium'),''],['일반 가족회사',c(p=>p.type==='family'),''],['ICC협의회',c(p=>p.type==='icc'),''],['일반 산업체 · 기관',c(p=>p.type==='etc'),''],
    ['동반자',c(p=>!p.rep),'대표 신청 경유'],['중식 인원',c(p=>p.lunch),'식수 산정'],['차량',c(p=>p.rep&&p.car),'주차 등록'],['시상 대상',c(p=>p.award),'09:30 리허설'],
+   ['현장 등록',ckn(P),`참석 예정 ${act.length}명`,pct(ckn(P),act.length)],['등록자 중식',P.filter(p=>ckMap[p.regNo]&&p.lunch).length,'당일 식수'],
    ['대기',P.filter(p=>p.status==='waitlist').length,''],['취소',P.filter(p=>p.status==='cancelled').length,'']];
   $('#stats').innerHTML=st.map(s=>`<div class="stat"><div class="v num">${s[1]}</div><div class="l">${s[0]}${s[2]?' · '+s[2]:''}</div>${s[3]!==undefined?`<div class="meter"><i style="width:${Math.min(100,s[3])}%"></i></div>`:''}</div>`).join('');
   const cell=v=>`<td>${esc(v)}</td>`;
@@ -817,8 +864,8 @@ function renderAdmin(){
   $('#tbl tbody').innerHTML=list.length?list.flatMap(r=>people(r).map(p=>{
     const ctl=p.rep?`<select data-act="type" data-reg="${esc(r.regNo)}" aria-label="구분 변경">${sameTrack(r.type).map(t=>`<option value="${t}"${t===r.type?' selected':''}>${esc(TYPES[t])}</option>`).join('')}</select>
       <select data-act="status" data-reg="${esc(r.regNo)}" aria-label="상태 변경">${Object.keys(ST).map(s=>`<option value="${s}"${s===r.status?' selected':''}>${ST[s]}</option>`).join('')}</select>`:'';
-    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td class="ctl"><select data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}" aria-label="시상"><option value="">-</option>${Object.keys(AK).map(k=>`<option value="${k}"${kindOf(p)===k?' selected':''}>${AK[k]}</option>`).join('')}</select></td>${cell(ST[p.status]||'')}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
-   :'<tr><td colspan="11">아직 접수된 신청이 없습니다.</td></tr>';
+    return `<tr class="${p.rep?'':'cmp'}"${p.status==='cancelled'?' style="opacity:.5"':''}>${cell(p.regNo)}${cell(TYPES[p.type]||p.type)}${cell(p.rep?p.name:'└ '+p.name+' (동반)')}${cell([p.rep?p.org:'',p.position].filter(Boolean).join(' · ')+(p.rep&&r.liaison?' / 연계: '+r.liaison:''))}${cell(p.phone)}${cell(p.lunch?'O'+(p.diet?' ('+p.diet+')':''):'X')}${cell(p.rep&&p.car?p.carno:'')}<td class="ctl"><select data-act="award" data-reg="${esc(r.regNo)}" data-person="${esc(p.regNo)}" aria-label="시상"><option value="">-</option>${Object.keys(AK).map(k=>`<option value="${k}"${kindOf(p)===k?' selected':''}>${AK[k]}</option>`).join('')}</select></td>${cell(ST[p.status]||'')}${cell(ckLabel(p.regNo))}${cell(drawLabel(p.regNo))}<td class="ctl">${ctl}</td></tr>`})).join('')
+   :'<tr><td colspan="12">아직 접수된 신청이 없습니다.</td></tr>';
   renderBadges();renderAwards();
 }
 $('#q').addEventListener('input',renderAdmin);$('#qf').addEventListener('change',renderAdmin);$('#qs').addEventListener('change',renderAdmin);
@@ -897,7 +944,7 @@ async function drawOne(){
     if(prizes.length&&!prizes.some(p=>p.name===$('#dsPrize').value&&p.qty>p.won))throw new Error('PD_PRIZE_OUT');
     const res=rpc('pd_admin_draw',{p_prize:prizes.length?$('#dsPrize').value:null});
     // shuffle display for ~2s; purely cosmetic, the winner comes from the server
-    const P=rows.flatMap(people).filter(p=>p.status!=='cancelled');
+    const P=rows.flatMap(people).filter(p=>p.status!=='cancelled'&&(!checkins.length||ckMap[p.regNo]));
     rollStart();
     if(P.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const end=Date.now()+(set.ms||2000);
       while(Date.now()<end){const p=P[Math.floor(Math.random()*P.length)];showDrawn({no:p.regNo,name:p.name,org:p.org});await new Promise(r=>setTimeout(r,70))}}
@@ -917,13 +964,88 @@ $('#dsAbsent').onclick=async()=>{if(!lastNo)return;try{await rpc('pd_admin_draw_
 const closeDraw=()=>{rollStop();$('#drawScreen').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#drawOpen').focus()};
 $('#dsClose').onclick=closeDraw;
 $('#drawScreen').addEventListener('keydown',e=>{if(e.key==='Escape')closeDraw()});
-async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');try{await loadDraws()}catch(e){};try{await loadCert()}catch(e){};renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
+/* on-site check-in */
+const hm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+const ckLabel=no=>ckMap[no]?`등록 ${hm(ckMap[no].at)}`:'';
+const ckn=P=>P.filter(p=>p.status!=='cancelled'&&ckMap[p.regNo]).length;
+async function loadCheckins(){checkins=await rpc('pd_admin_checkins');ckMap=Object.fromEntries(checkins.map(c=>[c.no,c]));ciCounts();ciRecent()}
+function ciCounts(){const P=rows.flatMap(people),act=P.filter(p=>p.status==='active'),n=ckn(P),l=P.filter(p=>ckMap[p.regNo]&&p.lunch).length;
+  $('#ciCount').innerHTML=`등록 <strong class="num">${n}</strong> / 참석 예정 ${act.length}명 · 등록자 중식 ${l}명`;
+  $('#ciSum').textContent=`현재 ${n}명 등록 (참석 예정 ${act.length}명), 등록자 중 중식 ${l}명`}
+function ciRecent(){$('#ciRecent').innerHTML=checkins.slice(0,12).map(c=>{const p=person(c.no);
+  return `<li><span><b>${esc(p?.name||c.no)}</b> <small>${esc([p?.org,c.no,hm(c.at),c.method==='phone'?'전화번호':c.method==='manual'?'직접 입력':'QR'].filter(Boolean).join(' · '))}</small></span><button class="btn" type="button" data-unck="${esc(c.no)}" style="min-height:36px;padding:0 12px;font-size:14px">취소</button></li>`}).join('')||'<li><span>아직 등록한 사람이 없습니다.</span></li>'}
+let actx=null;
+const beep=k=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const seq=k==='ok'?[[880,.09],[1320,.14]]:k==='again'?[[660,.12],[660,.12]]:[[220,.35]];let t=actx.currentTime;
+  seq.forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d);t+=d+.04})}catch(_){}};
+function ciShow(k,st,name,org,note){const b=$('#ciRes');b.className='ciRes '+k;b.querySelector('.ciState').textContent=st;b.querySelector('.ciName').textContent=name;b.querySelector('.ciOrg').textContent=org||'';b.querySelector('.ciNote').textContent=note||'';beep(k)}
+let ciBusy=false,ciLast='',ciLastAt=0;
+/* a handheld scanner types like a keyboard: with the Korean IME on, MJC arrives as ㅡㅓㅊ */
+const KO='ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅁㄴㅇㄹㅎㅗㅓㅏㅣㅋㅌㅊㅍㅠㅜㅡ',EN='QWERTYUIOPASDFGHJKLZXCVBNM';
+const normCode=s=>{s=String(s||'').trim().replace(/[ㄱ-ㅣ]/g,c=>{const i=KO.indexOf(c);return i<0?c:EN[i]}).toUpperCase();
+  const m=s.match(/MJC27-\d+(?:-\d+)?/);if(m)return m[0];const d=s.match(/^(\d{1,4})(-\d)?$/);return d?'MJC27-'+d[1].padStart(3,'0')+(d[2]||''):s};
+async function checkIn(code,method){
+  code=normCode(code);if(!code||ciBusy)return;
+  if(code===ciLast&&Date.now()-ciLastAt<4000)return;ciLast=code;ciLastAt=Date.now();ciBusy=true;
+  try{const r=await rpc('pd_admin_checkin',{p_no:code,p_method:method});
+    const note=[r.lunch?'중식 참여':'중식 불참',r.status==='waitlist'?'대기 접수자입니다 — 좌석을 확인해 주세요':'',r.rep?'':'동반 참석자'].filter(Boolean).join(' · ');
+    if(r.already)ciShow('again',`이미 등록되었습니다 (${hm(r.at)})`,r.name,[r.org,r.position,r.no].filter(Boolean).join(' · '),note);
+    else ciShow('ok','등록 완료',r.name,[r.org,r.position,r.no].filter(Boolean).join(' · '),note);
+    await loadCheckins();renderAdmin();
+  }catch(err){const m=String(err?.message||'');
+    ciShow('err',m.includes('PD_NOTFOUND')?'접수 내역이 없습니다':m.includes('PD_CANCELLED')?'취소된 접수입니다':'등록하지 못했습니다',code,m.includes('PD_NOTFOUND')?'접수번호를 확인하거나 휴대전화 번호로 찾아 주세요.':m.includes('PD_CANCELLED')?'참석을 취소한 접수입니다. 확인 후 관리자 화면에서 상태를 바꿔 주세요.':errMsg(err),'')}
+  finally{ciBusy=false}
+}
+$('#ciNoForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ciNo').value;$('#ciNo').value='';ciLast='';checkIn(v,/^\s*\d{1,4}(-\d)?\s*$/.test(v)?'manual':'qr');$('#ciNo').focus()});
+$('#ciPhForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#ciPh').value.replace(/\D/g,''),ul=$('#ciFound');
+  if(v.length<4){ul.innerHTML='<li><span>휴대전화 번호 전체나 끝 4자리를 입력해 주세요.</span></li>';return}
+  try{const found=await rpc('pd_admin_checkin_find',{p_phone:v});
+    const all=[];found.forEach(f=>{all.push(f);if(f.rep)rows.flatMap(people).filter(p=>p.repNo===f.no&&!found.some(x=>x.no===p.regNo)).forEach(c=>all.push({no:c.regNo,name:c.name,org:c.org,position:c.position,status:c.status,rep:false}))});
+    ul.innerHTML=all.length?all.map(f=>{const at=ckMap[f.no]?.at;return `<li><span><b>${esc(f.name)}</b>${f.rep?'':' (동반)'} <small>${esc([f.org,f.position,f.no,f.phoneTail?'전화 끝 '+f.phoneTail:'',f.status==='cancelled'?'취소된 접수':f.status==='waitlist'?'대기':''].filter(Boolean).join(' · '))}</small></span>${at?`<span class="help">등록 ${esc(hm(at))}</span>`:f.status==='cancelled'?'':`<button class="btn pri" type="button" data-ck="${esc(f.no)}">등록</button>`}</li>`}).join('')
+      :'<li><span>이 번호로 접수한 사람이 없습니다. 번호를 다시 확인해 주세요.</span></li>';
+  }catch(err){ul.innerHTML=`<li><span>${esc(errMsg(err))}</span></li>`}});
+$('#ciFound').addEventListener('click',async e=>{const no=e.target.dataset.ck;if(!no)return;ciLast='';await checkIn(no,'phone');$('#ciPhForm').requestSubmit();$('#ciPh').value='';$('#ciNo').focus()});
+$('#ciRecent').addEventListener('click',async e=>{const no=e.target.dataset.unck;if(!no||!confirm(`${no} 현장 등록을 취소할까요?`))return;
+  try{await rpc('pd_admin_checkin_undo',{p_no:no});await loadCheckins();renderAdmin();ciLast=''}catch(err){alert(errMsg(err))}});
+/* camera: BarcodeDetector where the browser has it, jsQR otherwise (loaded on first use) */
+let ciStream=null,ciFacing='environment',ciDet=null,ciLoop=0;
+const loadJsQR=()=>window.jsQR?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function camOn(){
+  const msg=$('#ciCamMsg');msg.textContent='카메라를 켜는 중입니다…';
+  try{
+    if('BarcodeDetector' in window){try{ciDet=new BarcodeDetector({formats:['qr_code']})}catch(_){ciDet=null}}
+    if(!ciDet)await loadJsQR();
+    camOff(true);ciStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:ciFacing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=$('#ciVideo');v.srcObject=ciStream;await v.play();msg.textContent='';$('#ciFrame').hidden=false;
+    $('#ciCamOn').hidden=true;$('#ciCamOff').hidden=false;$('#ciCamFlip').hidden=false;scan();
+  }catch(err){msg.textContent=err?.name==='NotAllowedError'?'카메라 사용이 허용되지 않았습니다. 브라우저 주소창의 카메라 권한을 허용해 주세요.':'카메라를 켜지 못했습니다. 카메라가 연결되어 있는지 확인하거나, QR 스캐너 · 휴대전화 번호로 등록해 주세요.'}
+}
+function camOff(keepButtons){cancelAnimationFrame(ciLoop);if(ciStream)ciStream.getTracks().forEach(t=>t.stop());ciStream=null;$('#ciVideo').srcObject=null;$('#ciFrame').hidden=true;
+  if(!keepButtons){$('#ciCamOn').hidden=false;$('#ciCamOff').hidden=true;$('#ciCamFlip').hidden=true;$('#ciCamMsg').textContent="'카메라 켜기'를 누르고 명찰의 QR을 네모 안에 비춰 주세요."}}
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let ciNext=0;
+function scan(){ciLoop=requestAnimationFrame(async()=>{
+  const v=$('#ciVideo');if(!ciStream)return;
+  if(Date.now()>=ciNext&&v.readyState>=2&&!ciBusy){ciNext=Date.now()+180;
+    try{let txt='';
+      if(ciDet){const c=await ciDet.detect(v);txt=c[0]?.rawValue||''}
+      else if(window.jsQR){const w=Math.min(640,v.videoWidth),hh=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=hh;cx.drawImage(v,0,0,w,hh);const r=jsQR(cx.getImageData(0,0,w,hh).data,w,hh,{inversionAttempts:'dontInvert'});txt=r?.data||''}
+      if(txt){await checkIn(txt,'qr');ciNext=Date.now()+1500}
+    }catch(_){}}
+  scan()})}
+$('#ciCamOn').onclick=camOn;$('#ciCamOff').onclick=()=>camOff();$('#ciCamFlip').onclick=()=>{ciFacing=ciFacing==='environment'?'user':'environment';camOn()};
+function openCheckin(){$('#ciScreen').hidden=false;ciCounts();ciRecent();$('#ciScreen').requestFullscreen?.().catch(()=>{});$('#ciNo').focus()}
+const closeCheckin=()=>{camOff();$('#ciScreen').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('#ciOpen').focus()};
+$('#ciOpen').onclick=openCheckin;$('#ciClose').onclick=closeCheckin;
+$('#ciScreen').addEventListener('keydown',e=>{if(e.key==='Escape')closeCheckin()});
+/* keep the scanner field focused so a handheld scanner always types into it */
+$('#ciScreen').addEventListener('click',e=>{if(!e.target.closest('input,button,select,a'))$('#ciNo').focus()});
+setInterval(()=>{if(isAdmin&&!$('#ciScreen').hidden&&!document.hidden)loadCheckins().then(renderAdmin).catch(()=>{})},15000);
+async function refreshAdmin(){if(!isAdmin)return;try{rows=await rpc('pd_admin_list');try{await loadDraws()}catch(e){};try{await loadCheckins()}catch(e){};try{await loadCert()}catch(e){};renderAdmin()}catch(e){$('#adminMsg').textContent='접수 데이터를 불러오지 못했습니다. '+errMsg(e)}}
 $('#reload').onclick=refreshAdmin;
 function csv(){
-  const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번/학번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','연계교수/학과','관심분야','시상대상','경품추첨','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
+  const H=['접수번호','신청방식','대표접수번호','대표자','상태','구분','교번/학번','성명','소속','부서','직위','휴대전화','이메일','사업자등록번호','업종','연계교수/학과','관심분야','시상대상','현장등록','경품추첨','중식','식이제한','차량번호','요청사항','소식수신동의','관리자등록','접수일시','수정일시'];
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const t=x=>x?new Date(x).toLocaleString('ko-KR'):'';
-  const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.liaison||''):'',p.rep?(r.interests||[]).join('/'):'',p.award?cert.kinds[kindOf(p)].name:'',drawLabel(p.regNo),p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
+  const out=rows.flatMap(r=>people(r).map(p=>[p.regNo,p.rep?(r.companions?.length?'대표':'개인'):'동반',r.regNo,r.name,ST[r.status]||'',TYPES[r.type]||r.type,p.rep?(r.empno||''):'',p.name,r.org,p.rep?r.dept:'',p.position,p.phone,p.rep?r.email:'',p.rep?r.bizno:'',p.rep?r.industry:'',p.rep?(r.liaison||''):'',p.rep?(r.interests||[]).join('/'):'',p.award?cert.kinds[kindOf(p)].name:'',ckLabel(p.regNo),drawLabel(p.regNo),p.lunch?'참여':'불참',p.diet,p.rep?r.carno:'',p.rep?r.note:'',r.agreeMkt?'Y':'N',r.byAdmin?'Y':'',t(r.createdAt),t(r.updatedAt)]));
   return '﻿'+[H,...out].map(a=>a.map(q).join(',')).join('\r\n');
 }
 // artifact viewer blocks <a download>; save through the downloads capability there
@@ -1174,13 +1296,14 @@ $('#pfull').onclick=()=>{const w=window.open(URL.createObjectURL(new Blob([progF
 fillProg(prog);renderProgPrev();
 
 /* admin login (?admin) */
-const wantAdmin=new URLSearchParams(location.search).has('admin');
+const wantCheckin=new URLSearchParams(location.search).has('checkin');
+const wantAdmin=new URLSearchParams(location.search).has('admin')||wantCheckin;
 async function enterAdmin(){
   try{isAdmin=!!(await rpc('pd_is_admin'))}catch(e){isAdmin=false}
   $('#admin').hidden=!(isAdmin||wantAdmin);$('#adminLogin').hidden=isAdmin;$('#adminBody').hidden=!isAdmin;$('#logout').hidden=!isAdmin;$('#pwBtn').hidden=!isAdmin;if(!isAdmin)$('#pwForm').hidden=true;
   $('#adminWho').textContent=isAdmin?`관리자로 로그인했습니다 (${auth?.user?.email||''}). 이 상태에서 위 신청서를 쓰면 기간 · 정원과 관계없이 대리 등록됩니다.`:'';
   if(auth&&!isAdmin)$('#loginMsg').textContent='이 계정은 PARTNERS DAY 관리자로 등록되어 있지 않습니다.';
-  gate();if(isAdmin)refreshAdmin();
+  gate();if(isAdmin){await refreshAdmin();if(wantCheckin)openCheckin()}
 }
 $('#adminLogin').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='로그인 중입니다…';
   const{data,error}=await sb.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPw').value});
